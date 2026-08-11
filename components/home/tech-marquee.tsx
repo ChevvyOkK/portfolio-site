@@ -1,5 +1,7 @@
 import { Badge } from "@/components/ui/badge";
+import { getDictionary } from "@/content/i18n";
 import { SKILLS } from "@/content/skills";
+import type { Locale } from "@/lib/i18n";
 
 function TechList({ ariaHidden }: { ariaHidden?: boolean }) {
   return (
@@ -13,13 +15,11 @@ function TechList({ ariaHidden }: { ariaHidden?: boolean }) {
   );
 }
 
-export function TechMarquee() {
+export function TechMarquee({ locale }: { locale: Locale }) {
+  const dict = getDictionary(locale);
+
   return (
-    <div
-      className="border-b border-border py-6"
-      role="group"
-      aria-label="Технологии, с которыми работаю"
-    >
+    <div className="border-b border-border py-6" role="group" aria-label={dict.home.marqueeLabel}>
       <div className="group overflow-hidden">
         <div className="animate-marquee flex w-max gap-3 group-hover:[animation-play-state:paused]">
           <TechList />

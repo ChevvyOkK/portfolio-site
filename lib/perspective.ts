@@ -1,10 +1,7 @@
 export type Perspective = "engineer" | "recruiter" | "client";
 
-export const PERSPECTIVES: { value: Perspective; label: string }[] = [
-  { value: "engineer", label: "Инженер" },
-  { value: "recruiter", label: "Рекрутер" },
-  { value: "client", label: "Заказчик" },
-];
+/** Order of the switcher options; the labels themselves live in the locale dictionaries. */
+export const PERSPECTIVE_VALUES: Perspective[] = ["engineer", "recruiter", "client"];
 
 export const DEFAULT_PERSPECTIVE: Perspective = "engineer";
 

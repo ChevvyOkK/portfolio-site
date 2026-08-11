@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("filtering projects by type on /projects", async ({ page }) => {
-  await page.goto("/projects");
+  await page.goto("/ru/projects");
 
   await expect(page.getByText("DevFlow Studio")).toBeVisible();
   await expect(page.getByText("EvoSim")).toBeVisible();

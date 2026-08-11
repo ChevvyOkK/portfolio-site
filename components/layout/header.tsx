@@ -2,26 +2,38 @@
 
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
 import { PerspectiveSwitcher } from "@/components/perspective/perspective-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Container } from "@/components/ui/container";
-
-const NAV_LINKS = [
-  { href: "/", label: "Главная" },
-  { href: "/projects", label: "Проекты" },
-  { href: "/about", label: "Обо мне" },
-  { href: "/contact", label: "Контакты" },
-];
+import { cn } from "@/lib/cn";
+import { localePath } from "@/lib/i18n";
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const locale = useLocale();
+  const dict = useDictionary();
+  const pathname = usePathname();
+
+  const links = [
+    { href: "/", label: dict.nav.home },
+    { href: "/projects", label: dict.nav.projects },
+    { href: "/about", label: dict.nav.about },
+    { href: "/contact", label: dict.nav.contact },
+  ].map((link) => ({ ...link, href: localePath(locale, link.href) }));
+
+  function isCurrent(href: string) {
+    return href === localePath(locale, "/") ? pathname === href : pathname.startsWith(href);
+  }
 
   return (
     <header className="bg-background/80 sticky top-0 z-40 border-b border-border backdrop-blur">
       <Container className="flex h-16 items-center justify-between">
         <Link
-          href="/"
+          href={localePath(locale, "/")}
           className="text-sm font-semibold tracking-tight"
           onClick={() => setOpen(false)}
         >
@@ -29,11 +41,15 @@ export function Header() {
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
-          {NAV_LINKS.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm text-muted transition-colors hover:text-foreground"
+              aria-current={isCurrent(link.href) ? "page" : undefined}
+              className={cn(
+                "text-sm transition-colors hover:text-foreground",
+                isCurrent(link.href) ? "text-foreground" : "text-muted",
+              )}
             >
               {link.label}
             </Link>
@@ -42,13 +58,14 @@ export function Header() {
 
         <div className="hidden items-center gap-3 md:flex">
           <PerspectiveSwitcher />
+          <LanguageSwitcher />
           <ThemeToggle />
         </div>
 
         <button
           type="button"
           className="inline-flex h-9 w-9 items-center justify-center rounded-md text-foreground md:hidden"
-          aria-label={open ? "Закрыть меню" : "Открыть меню"}
+          aria-label={open ? dict.nav.closeMenu : dict.nav.openMenu}
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
         >
@@ -60,10 +77,11 @@ export function Header() {
         <div className="border-t border-border md:hidden">
           <Container className="flex flex-col gap-4 py-4">
             <nav className="flex flex-col gap-3">
-              {NAV_LINKS.map((link) => (
+              {links.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={isCurrent(link.href) ? "page" : undefined}
                   className="text-sm text-muted transition-colors hover:text-foreground"
                   onClick={() => setOpen(false)}
                 >
@@ -71,9 +89,12 @@ export function Header() {
                 </Link>
               ))}
             </nav>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <PerspectiveSwitcher />
-              <ThemeToggle />
+              <div className="flex items-center gap-2">
+                <LanguageSwitcher />
+                <ThemeToggle />
+              </div>
             </div>
           </Container>
         </div>

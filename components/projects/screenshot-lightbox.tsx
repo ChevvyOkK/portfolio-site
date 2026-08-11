@@ -4,17 +4,19 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Image from "next/image";
+import { useDictionary } from "@/components/i18n/locale-provider";
+import { format } from "@/lib/i18n";
 
 type Screenshot = { src: string; alt: string };
 
 export function ScreenshotLightbox({ screenshots }: { screenshots: Screenshot[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const labels = useDictionary().project.lightbox;
 
   const close = () => setOpenIndex(null);
   const showPrev = () =>
     setOpenIndex((i) => (i === null ? null : (i - 1 + screenshots.length) % screenshots.length));
-  const showNext = () =>
-    setOpenIndex((i) => (i === null ? null : (i + 1) % screenshots.length));
+  const showNext = () => setOpenIndex((i) => (i === null ? null : (i + 1) % screenshots.length));
 
   useEffect(() => {
     if (openIndex === null) return;
@@ -45,7 +47,7 @@ export function ScreenshotLightbox({ screenshots }: { screenshots: Screenshot[] 
             type="button"
             onClick={() => setOpenIndex(index)}
             className="group overflow-hidden rounded-lg border border-border text-left focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-2"
-            aria-label={`Открыть на весь экран: ${screenshot.alt}`}
+            aria-label={format(labels.open, { alt: screenshot.alt })}
           >
             <Image
               src={screenshot.src}
@@ -74,7 +76,7 @@ export function ScreenshotLightbox({ screenshots }: { screenshots: Screenshot[] 
             <button
               type="button"
               onClick={close}
-              aria-label="Закрыть"
+              aria-label={labels.close}
               className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
             >
               <X className="h-6 w-6" />
@@ -88,7 +90,7 @@ export function ScreenshotLightbox({ screenshots }: { screenshots: Screenshot[] 
                     e.stopPropagation();
                     showPrev();
                   }}
-                  aria-label="Предыдущий скриншот"
+                  aria-label={labels.prev}
                   className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20 sm:left-6"
                 >
                   <ChevronLeft className="h-6 w-6" />
@@ -99,7 +101,7 @@ export function ScreenshotLightbox({ screenshots }: { screenshots: Screenshot[] 
                     e.stopPropagation();
                     showNext();
                   }}
-                  aria-label="Следующий скриншот"
+                  aria-label={labels.next}
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20 sm:right-6"
                 >
                   <ChevronRight className="h-6 w-6" />

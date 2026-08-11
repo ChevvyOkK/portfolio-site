@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# portfolio-site
 
-## Getting Started
+Двуязычное (RU / EN) портфолио на Next.js 16 (App Router), TypeScript и Tailwind CSS 4.
+Все страницы генерируются статически, в рантайме нет ни одного запроса к API или базе.
 
-First, run the development server:
+## Запуск
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000 → редирект на /ru или /en
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Полезные команды: `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`
+(Vitest), `npm run test:e2e` (Playwright), `npm run format`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Единственная переменная окружения — `NEXT_PUBLIC_SITE_URL` (см. `.env.example`):
+абсолютный адрес сайта для метаданных, Open Graph, `sitemap.xml` и `robots.txt`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Языки
 
-## Learn More
+Локаль — часть маршрута: `/ru/...` и `/en/...`. Обе версии рендерятся одними и теми же
+компонентами, тексты приходят из словарей.
 
-To learn more about Next.js, take a look at the following resources:
+- `proxy.ts` — запрос без префикса локали (`/`, `/projects`, старые ссылки) редиректится
+  на язык из заголовка `Accept-Language`, по умолчанию русский.
+- `lib/i18n.ts` — список локалей, `localePath`, `switchLocalePath`, множественные формы
+  (`pluralize`) и подстановка `{placeholder}` (`format`).
+- `content/i18n/ru.ts` — словарь интерфейса и **источник типа** `Dictionary`;
+  `content/i18n/en.ts` типизирован по нему, поэтому пропущенный или лишний ключ в
+  английской версии — ошибка сборки, а не пустое место на странице.
+- Словарь интерфейса уезжает на клиент через `LocaleProvider`; длинные тексты страниц
+  (`content/projects.*.ts`, `content/about.ts`) остаются на сервере.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Контент
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Файл                                                | Что внутри                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------------- |
+| `content/projects.ts`                               | языконезависимая часть проекта: slug, тип, стек, ссылки, файлы скриншотов |
+| `content/projects.ru.ts` / `content/projects.en.ts` | тексты проектов по slug'ам                                                |
+| `content/about.ts`                                  | профиль (`PROFILE`) и тексты страницы «Обо мне» на обоих языках           |
+| `content/skills.ts`                                 | технологии и проекты, в которых они применялись                           |
+| `content/i18n/`                                     | строки интерфейса                                                         |
 
-## Deploy on Vercel
+**Добавить проект:** одна запись в `PROJECT_BASE` и по одному блоку текста в каждый
+`projects.*.ts`. Карточка, фильтр, страница проекта и `sitemap.xml` подхватят её сами —
+TypeScript не даст забыть перевод.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+В текстах проектов можно писать `` `идентификаторы` `` в обратных кавычках: компонент
+`RichText` превращает их в инлайн-код.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Тесты
+
+- `tests/unit` — Vitest + Testing Library: словари, i18n-хелперы, полнота контента на
+  обоих языках, поведение переключателей.
+- `tests/e2e` — Playwright: навигация, фильтр проектов, тема, перспектива, переключение
+  языка и редирект по `Accept-Language`.
+
+## Деплой
+
+Vercel. Проект собирается статически (35 страниц: 4 общие + 10 проектов × 2 языка,
+плюс OG-картинки, `robots.txt` и `sitemap.xml` с `hreflang`).

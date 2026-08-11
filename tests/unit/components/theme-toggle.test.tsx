@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { renderWithProviders } from "../providers";
 
 describe("ThemeToggle", () => {
   beforeEach(() => {
@@ -10,7 +11,7 @@ describe("ThemeToggle", () => {
 
   it("toggles the dark class on click and updates its accessible label", async () => {
     const user = userEvent.setup();
-    render(<ThemeToggle />);
+    renderWithProviders(<ThemeToggle />);
 
     const button = screen.getByRole("button", { name: "Включить тёмную тему" });
     await user.click(button);

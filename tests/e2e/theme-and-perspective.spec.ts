@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("theme toggle persists across reload", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
 
   await page.getByRole("button", { name: /тёмную тему|светлую тему/ }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
@@ -11,7 +11,7 @@ test("theme toggle persists across reload", async ({ page }) => {
 });
 
 test("switching perspective updates the hero headline and the URL", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
 
   const engineerHeading = await page.getByRole("heading", { level: 1 }).textContent();
 

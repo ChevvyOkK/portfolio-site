@@ -1,22 +1,20 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { PerspectiveProvider } from "@/components/perspective/perspective-provider";
 import { ProjectFilter } from "@/components/projects/project-filter";
-import { PROJECTS } from "@/content/projects";
+import { getProjectSummaries, getUsedProjectTypes } from "@/content/projects";
+import { renderWithProviders } from "../providers";
+
+const projects = getProjectSummaries("ru");
 
 function renderFilter() {
-  return render(
-    <PerspectiveProvider>
-      <ProjectFilter projects={PROJECTS} />
-    </PerspectiveProvider>,
-  );
+  return renderWithProviders(<ProjectFilter projects={projects} types={getUsedProjectTypes()} />);
 }
 
 describe("ProjectFilter", () => {
   it("shows all projects by default", () => {
     renderFilter();
-    for (const project of PROJECTS) {
+    for (const project of projects) {
       expect(screen.getByText(project.title)).toBeInTheDocument();
     }
   });
@@ -38,8 +36,18 @@ describe("ProjectFilter", () => {
     await user.click(screen.getByRole("button", { name: "Симуляция" }));
     await user.click(screen.getByRole("button", { name: "Все" }));
 
-    for (const project of PROJECTS) {
+    for (const project of projects) {
       expect(screen.getByText(project.title)).toBeInTheDocument();
     }
+  });
+
+  it("renders English labels under the English locale", () => {
+    renderWithProviders(
+      <ProjectFilter projects={getProjectSummaries("en")} types={getUsedProjectTypes()} />,
+      "en",
+    );
+
+    expect(screen.getByRole("button", { name: "All" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Simulation" })).toBeInTheDocument();
   });
 });

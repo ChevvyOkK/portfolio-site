@@ -1,45 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import { useDictionary } from "@/components/i18n/locale-provider";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/cn";
 
-const LAYERS = [
-  {
-    name: "UI/UX",
-    description:
-      "Начинаю с пользовательских сценариев и макета, а не с библиотеки компонентов — интерфейс подчиняется задаче, а не наоборот.",
-  },
-  {
-    name: "Frontend",
-    description:
-      "Компоненты с одной ответственностью, строгая типизация, минимум состояния — только там, где оно действительно нужно.",
-  },
-  {
-    name: "Backend / API",
-    description:
-      "Понятные контракты, валидация на границе системы, обработка ошибок без потери данных пользователя.",
-  },
-  {
-    name: "Данные и инфраструктура",
-    description:
-      "Модель данных проектируется до кода, а не подгоняется под него; деплой и бэкапы — часть архитектуры, а не последний шаг.",
-  },
-] as const;
-
 export function ArchitectureLayers() {
   const [active, setActive] = useState(0);
+  const dict = useDictionary();
+  const { eyebrow, title, layers } = dict.home.approach;
 
   return (
     <section className="border-b border-border py-20">
       <Container>
-        <p className="text-sm font-medium tracking-widest text-muted uppercase">Как я работаю</p>
-        <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-          От интерфейса до инфраструктуры — как единая система
-        </h2>
+        <p className="text-sm font-medium tracking-widest text-muted uppercase">{eyebrow}</p>
+        <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
 
         <div className="mt-10 grid gap-3 sm:grid-cols-4">
-          {LAYERS.map((layer, index) => (
+          {layers.map((layer, index) => (
             <button
               key={layer.name}
               type="button"
@@ -57,7 +35,7 @@ export function ArchitectureLayers() {
           ))}
         </div>
 
-        <p className="mt-6 max-w-2xl text-muted">{LAYERS[active].description}</p>
+        <p className="mt-6 max-w-2xl text-muted">{layers[active].description}</p>
       </Container>
     </section>
   );

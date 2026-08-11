@@ -1,17 +1,27 @@
 import type { MetadataRoute } from "next";
-import { PROJECTS } from "@/content/projects";
+import { PROJECT_BASE } from "@/content/projects";
+import { localePath, LOCALES } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
 
+const STATIC_PATHS = ["/", "/projects", "/about", "/contact"];
+
+/**
+ * Every page is listed once per locale, and each entry declares the other language
+ * through `alternates.languages` so the two versions aren't treated as duplicates.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = ["", "/projects", "/about", "/contact"].map((path) => ({
-    url: `${SITE_URL}${path}`,
-    lastModified: new Date(),
-  }));
+  const paths = [...STATIC_PATHS, ...PROJECT_BASE.map((project) => `/projects/${project.slug}`)];
+  const lastModified = new Date();
 
-  const projectRoutes = PROJECTS.map((project) => ({
-    url: `${SITE_URL}/projects/${project.slug}`,
-    lastModified: new Date(),
-  }));
-
-  return [...staticRoutes, ...projectRoutes];
+  return paths.flatMap((path) =>
+    LOCALES.map((locale) => ({
+      url: `${SITE_URL}${localePath(locale, path)}`,
+      lastModified,
+      alternates: {
+        languages: Object.fromEntries(
+          LOCALES.map((item) => [item, `${SITE_URL}${localePath(item, path)}`]),
+        ),
+      },
+    })),
+  );
 }

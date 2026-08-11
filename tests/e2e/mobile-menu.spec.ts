@@ -3,7 +3,7 @@ import { devices, expect, test } from "@playwright/test";
 test.use({ ...devices["Pixel 5"] });
 
 test("mobile menu opens, closes, and its links navigate", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
 
   const projectsLink = page.getByRole("link", { name: "Проекты", exact: true });
 
@@ -21,5 +21,5 @@ test("mobile menu opens, closes, and its links navigate", async ({ page }) => {
 
   await page.getByRole("button", { name: "Открыть меню" }).click();
   await projectsLink.last().click();
-  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page).toHaveURL(/\/ru\/projects$/);
 });

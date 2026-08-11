@@ -1,43 +1,29 @@
 import { Container } from "@/components/ui/container";
-import { PROJECTS } from "@/content/projects";
-import { ruPlural } from "@/lib/plural";
+import { getPortfolioStats } from "@/content/projects";
+import { getDictionary } from "@/content/i18n";
+import { pluralize, type Locale } from "@/lib/i18n";
 
-function uniqueCount<T>(items: T[]): number {
-  return new Set(items).size;
-}
+export function StatsStrip({ locale }: { locale: Locale }) {
+  const dict = getDictionary(locale);
+  const stats = getPortfolioStats();
 
-const projectCount = PROJECTS.length;
-const stackCount = uniqueCount(PROJECTS.flatMap((p) => p.stack));
-const directionCount = uniqueCount(PROJECTS.map((p) => p.type));
-const demoCount = PROJECTS.filter((p) => p.links.demo).length;
+  const items = [
+    { value: stats.projects, forms: dict.home.stats.projects },
+    { value: stats.technologies, forms: dict.home.stats.technologies },
+    { value: stats.directions, forms: dict.home.stats.directions },
+    { value: stats.demos, forms: dict.home.stats.demos },
+  ];
 
-const STATS = [
-  { value: projectCount, label: ruPlural(projectCount, "проект", "проекта", "проектов") },
-  {
-    value: stackCount,
-    label: `${ruPlural(stackCount, "технология", "технологии", "технологий")} в стеке`,
-  },
-  {
-    value: directionCount,
-    label: `${ruPlural(directionCount, "разное направление", "разных направления", "разных направлений")}`,
-  },
-  {
-    value: demoCount,
-    label: `${ruPlural(demoCount, "рабочее демо", "рабочих демо", "рабочих демо")} в интернете`,
-  },
-] as const;
-
-export function StatsStrip() {
   return (
     <section className="border-b border-border py-12">
       <Container>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-          {STATS.map((stat) => (
-            <div key={stat.label} className="text-center">
+          {items.map((item) => (
+            <div key={item.forms.many} className="text-center">
               <p className="text-3xl font-semibold tracking-tight text-accent sm:text-4xl">
-                {stat.value}
+                {item.value}
               </p>
-              <p className="mt-1 text-sm text-muted">{stat.label}</p>
+              <p className="mt-1 text-sm text-muted">{pluralize(locale, item.value, item.forms)}</p>
             </div>
           ))}
         </div>
