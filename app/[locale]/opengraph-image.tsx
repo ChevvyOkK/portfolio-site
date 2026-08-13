@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { getDictionary } from "@/content/i18n";
 import { DEFAULT_LOCALE, isLocale, LOCALES } from "@/lib/i18n";
 
-export const alt = "Pavel Dounar — portfolio";
+export const alt = "ChevvyOkK — portfolio";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

@@ -3,8 +3,8 @@ import type { Dictionary } from "./ru";
 /** English UI strings. Mirrors content/i18n/ru.ts key for key — TypeScript enforces it. */
 export const en: Dictionary = {
   site: {
-    name: "Pavel Dounar — full-stack developer",
-    shortName: "Pavel Dounar",
+    name: "ChevvyOkK — full-stack developer",
+    shortName: "ChevvyOkK",
     role: "Full-stack developer",
     description:
       "I build websites, web apps, SaaS products and backends. Available for new projects and for finishing existing ones — from a landing page to a full product.",

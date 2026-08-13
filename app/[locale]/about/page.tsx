@@ -80,8 +80,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
         </div>
 
         <Card className="h-fit">
-          <p className="text-lg font-semibold">{PROFILE.name}</p>
-          <p className="mt-1 text-sm text-muted">{PROFILE.headline[locale]}</p>
+          <p className="text-lg font-semibold">{PROFILE.headline[locale]}</p>
 
           <dl className="mt-5 space-y-4">
             {profileRows.map((row) => (

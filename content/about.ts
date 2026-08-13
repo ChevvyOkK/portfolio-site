@@ -15,7 +15,7 @@ export type Profile = {
 };
 
 export const PROFILE: Profile = {
-  name: "Pavel Dounar",
+  name: "ChevvyOkK",
   handle: "ChevvyOkK",
   headline: {
     ru: "Full-stack разработчик",
@@ -56,7 +56,7 @@ export type AboutContent = {
 const RU: AboutContent = {
   title: "Пишу код, разбираюсь в технологиях и довожу проекты до конца",
   lead: [
-    "Меня зовут Pavel Dounar. Я full-stack разработчик — занимаюсь сайтами, веб-приложениями, backend и SaaS-продуктами. Могу собрать проект с нуля или подключиться к существующему коду, разобраться в нём и продолжить разработку.",
+    "Я full-stack разработчик — занимаюсь сайтами, веб-приложениями, backend и SaaS-продуктами. Могу собрать проект с нуля или подключиться к существующему коду, разобраться в нём и продолжить разработку.",
     "Мне интереснее всего то место, где сходятся алгоритмы и продукт: когда решение нужно не просто придумать, а объяснить, протестировать, задеплоить и потом за него отвечать.",
   ],
   story: [
@@ -144,7 +144,7 @@ const RU: AboutContent = {
 const EN: AboutContent = {
   title: "I write code, dig into how things work, and finish what I start",
   lead: [
-    "My name is Pavel Dounar. I'm a full-stack developer working across frontend, backend and infrastructure — from simple websites to SaaS applications and real-time systems. I can build a project from scratch or join an existing codebase and keep it moving.",
+    "I'm a full-stack developer working across frontend, backend and infrastructure — from simple websites to SaaS applications and real-time systems. I can build a project from scratch or join an existing codebase and keep it moving.",
     "What interests me most is where algorithms meet product: when a solution has to be not only invented but explained, tested, deployed and then lived with.",
   ],
   story: [

@@ -8,8 +8,8 @@
  */
 export const ru = {
   site: {
-    name: "Pavel Dounar — full-stack разработчик",
-    shortName: "Pavel Dounar",
+    name: "ChevvyOkK — full-stack разработчик",
+    shortName: "ChevvyOkK",
     role: "Full-stack разработчик",
     description:
       "Разрабатываю сайты, веб-приложения, SaaS и backend. Беру заказы на разработку с нуля и доработку существующих проектов — от лендинга до полноценного продукта.",
