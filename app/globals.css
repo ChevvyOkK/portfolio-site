@@ -79,6 +79,12 @@ body {
   opacity: 0.6;
 }
 
+/** Static dot grid for the generated project-cover backdrops — no mask, always visible. */
+.cover-grid {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
 .spotlight-glow {
   background: radial-gradient(
     480px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
