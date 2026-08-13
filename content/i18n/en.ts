@@ -3,26 +3,30 @@ import type { Dictionary } from "./ru";
 /** English UI strings. Mirrors content/i18n/ru.ts key for key — TypeScript enforces it. */
 export const en: Dictionary = {
   site: {
-    name: "Pavel Dounar — developer portfolio",
+    name: "Pavel Dounar — full-stack developer",
     shortName: "Pavel Dounar",
-    role: "Developer",
+    role: "Full-stack developer",
     description:
-      "Developer portfolio: 10 finished projects — a native C++/Qt desktop app, full-stack services, a Rust + WebAssembly simulation, a real-time multiplayer game and developer tooling.",
-    ogTagline: "Projects, architecture, engineering decisions",
+      "I build websites, web apps, SaaS products and backends. Available for new projects and for finishing existing ones — from a landing page to a full product.",
+    ogTagline: "Websites, web apps, SaaS and backend development",
   },
 
   common: {
     skipToContent: "Skip to content",
     allProjects: "All projects",
     inProgress: "In progress",
-    done: "Shipped",
+    active: "Active development",
+    done: "Live",
+    startingAt: "from",
   },
 
   nav: {
     home: "Home",
+    services: "Services",
     projects: "Projects",
     about: "About",
     contact: "Contact",
+    getQuote: "Get a quote",
     openMenu: "Open menu",
     closeMenu: "Close menu",
   },
@@ -46,24 +50,12 @@ export const en: Dictionary = {
 
   home: {
     hero: {
-      eyebrow: "Developer portfolio",
-      engineer: {
-        title: "I design the architecture and write code that stays maintainable",
-        subtitle:
-          "{count} projects across very different stacks — from a native C++/Qt desktop app to an evolutionary-AI simulation in Rust and WebAssembly.",
-      },
-      recruiter: {
-        title: 'A developer who ships to production, not to "almost done"',
-        subtitle:
-          "Architecture, database, auth, deployment, tests, CI/CD — the full cycle on every one of the {count} projects below.",
-      },
-      client: {
-        title: "I turn real problems into clear, dependable applications",
-        subtitle:
-          "Technology is a way to solve your problem, not the point of the work. A transparent process at every step, from idea to launch.",
-      },
-      ctaPrimary: "Browse projects",
-      ctaSecondary: "Get in touch",
+      status: "Available for new projects",
+      title: "I build websites, web apps & SaaS products",
+      subtitle:
+        "From a small website or feature to a complete web product. I can build from scratch or join an existing codebase.",
+      ctaPrimary: "Discuss a project",
+      ctaSecondary: "View my work",
     },
 
     marqueeLabel: "Technologies I work with",
@@ -87,44 +79,85 @@ export const en: Dictionary = {
       },
     },
 
-    showcase: {
-      eyebrow: "Projects",
-      title: "{projects} {projectsWord}, {directions} {directionsWord}",
-      all: "All projects",
+    services: {
+      eyebrow: "Services",
+      title: "What I can help with",
+      subtitle: "Six core service areas. Full pricing and add-ons are on a dedicated page.",
+      viewAll: "All services & pricing",
     },
 
-    approach: {
+    featured: {
+      eyebrow: "Projects",
+      title: "Featured Work",
+      all: "View all projects",
+    },
+
+    addons: {
+      title: "Popular add-ons",
+      subtitle: "Often added on top of the main project",
+      viewAll: "Full list on the services page",
+    },
+
+    aiRescue: {
+      eyebrow: "A separate service",
+      title: "Fix & Finish Your AI-Built App",
+      body: "Built something with Cursor, Claude, Lovable, Bolt or another AI coding tool and now things keep breaking? I can go through the existing codebase, find the actual problems and bring the project back to a stable working state.",
+      cta: "Discuss a project",
+    },
+
+    howItWork: {
       eyebrow: "How I work",
-      title: "From the interface down to the infrastructure — as one system",
-      layers: [
+      title: "A simple process, no unnecessary overhead",
+      steps: [
         {
-          name: "UI/UX",
-          description:
-            "I start from user flows and a layout, not from a component library — the interface follows the task, not the other way around.",
+          name: "Tell me what you need",
+          description: "A finished spec isn't required — describe the task in your own words.",
         },
         {
-          name: "Frontend",
-          description:
-            "Components with a single responsibility, strict typing, and as little state as the feature actually needs.",
+          name: "Scope & estimate",
+          description: "I estimate the scope, timeline and cost before any work starts.",
         },
         {
-          name: "Backend / API",
-          description:
-            "Explicit contracts, validation at the system boundary, and error handling that never loses the user's data.",
+          name: "First result",
+          description: "I show a first working version and collect feedback on it.",
         },
         {
-          name: "Data & infrastructure",
-          description:
-            "The data model is designed before the code, not bent to fit it; deployment and backups are part of the architecture, not the last step.",
+          name: "Delivery",
+          description: "I finish the project, test it and deploy it.",
         },
       ],
     },
 
-    cta: {
-      title: "Want to talk about a project?",
-      body: "Tell me what needs to be built — I'll reply with how I'd approach it.",
-      button: "Write to me",
+    whatYouGet: {
+      title: "With every project",
+      items: [
+        "Clean source code",
+        "Responsive interface",
+        "Deployment assistance",
+        "Basic documentation",
+        "Bug fixes before delivery",
+        "Ownership of the delivered work",
+        "Possibility of further support",
+      ],
     },
+
+    finalCta: {
+      title: "Have something to build?",
+      body: "Send me a short description. I'll tell you how I'd approach it, how long it should take and what it would cost.",
+      buttonTelegram: "Message on Telegram",
+      buttonQuote: "Get a quote",
+    },
+  },
+
+  services: {
+    eyebrow: "Services & Pricing",
+    title: "Services & Pricing",
+    subtitle: "Custom development, not fixed tiers — pricing depends on the scope of the task.",
+    startingAt: "from",
+    addonsHeading: "Add-ons",
+    disclaimer:
+      "Prices are starting estimates, not a fixed price for every project. The final quote depends on scope, complexity and deadline — send me your project and I'll give you an exact number before we start.",
+    cta: "Discuss your project",
   },
 
   projects: {
@@ -151,7 +184,7 @@ export const en: Dictionary = {
     sections: {
       problem: "The problem",
       approach: "How it works",
-      highlights: "Engineering decisions",
+      highlights: "Key features",
       challenges: "The hard parts",
       results: "Outcome",
       screenshots: "Screenshots",
@@ -159,6 +192,7 @@ export const en: Dictionary = {
       links: "Links",
       facts: "At a glance",
       role: "My role",
+      technicalDetails: "Technical details",
     },
     links: {
       github: "GitHub repository",
@@ -178,14 +212,13 @@ export const en: Dictionary = {
   about: {
     eyebrow: "About me",
     profile: {
-      location: "Based in",
-      status: "Currently",
+      location: "Location",
+      availability: "Status",
       languages: "Languages",
-      focus: "Looking for",
       github: "GitHub",
     },
     sections: {
-      story: "How I got here",
+      story: "How this portfolio is built",
       principles: "The principles I write code by",
       practices: "Engineering practices",
       path: "The path across stacks",
@@ -196,7 +229,7 @@ export const en: Dictionary = {
     skillsHint: "Hover a technology to see the projects it was used in.",
     usedIn: "Used in:",
     cta: {
-      title: "Want to discuss a task or a role?",
+      title: "Have a task or a project in mind?",
       body: "Drop me a line — Telegram gets the fastest reply.",
       button: "Get in touch",
     },
@@ -204,20 +237,36 @@ export const en: Dictionary = {
 
   contact: {
     eyebrow: "Contact",
-    title: "How to reach me",
-    lead: "Write to me directly — Telegram gets the fastest reply. Open to internships, part-time work and one-off projects.",
+    title: "Let's discuss your project",
+    lead: "Tell me what you need and I'll reply with a timeline and a starting estimate. Telegram gets the fastest reply.",
     methods: {
       telegram: "The fastest way to get an answer",
-      email: "Better for formal enquiries and CVs",
+      email: "Better for more formal enquiries",
       github: "Source code for every project in this portfolio",
     },
     githubValue: "Project repositories",
     emailLabel: "Email",
-    note: "Languages: Russian — native, Polish — B2, English — basic (I read technical documentation comfortably).",
+    note: "Languages: Russian, Polish, English.",
+    form: {
+      title: "Or fill out the form",
+      name: "Name",
+      contact: "Telegram or email",
+      details: "What do you need?",
+      detailsPlaceholder: "Briefly describe the task or project",
+      existingProject: "Is this an existing project?",
+      existingYes: "Yes, there's code already",
+      existingNo: "No, starting from scratch",
+      deadline: "Preferred deadline",
+      deadlinePlaceholder: "Optional",
+      budget: "Budget",
+      budgetPlaceholder: "Optional",
+      submit: "Send",
+      note: "This opens a pre-filled email — just hit send in your mail client.",
+    },
   },
 
   footer: {
-    rights: "Developer portfolio",
+    rights: "Full-stack development for hire",
     builtWith: "Built with Next.js and Tailwind CSS, deployed on Vercel",
     email: "Send an email",
     telegram: "Message on Telegram {handle}",

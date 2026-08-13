@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
-import { PerspectiveSwitcher } from "@/components/perspective/perspective-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/cn";
 import { localePath } from "@/lib/i18n";
@@ -20,6 +20,7 @@ export function Header() {
 
   const links = [
     { href: "/", label: dict.nav.home },
+    { href: "/services", label: dict.nav.services },
     { href: "/projects", label: dict.nav.projects },
     { href: "/about", label: dict.nav.about },
     { href: "/contact", label: dict.nav.contact },
@@ -37,7 +38,7 @@ export function Header() {
           className="text-sm font-semibold tracking-tight"
           onClick={() => setOpen(false)}
         >
-          portfolio<span className="text-accent">.</span>dev
+          {dict.site.shortName}
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
@@ -57,9 +58,11 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <PerspectiveSwitcher />
           <LanguageSwitcher />
           <ThemeToggle />
+          <Link href={localePath(locale, "/contact")} className={buttonVariants({ size: "sm" })}>
+            {dict.nav.getQuote}
+          </Link>
         </div>
 
         <button
@@ -90,11 +93,17 @@ export function Header() {
               ))}
             </nav>
             <div className="flex items-center justify-between gap-3">
-              <PerspectiveSwitcher />
               <div className="flex items-center gap-2">
                 <LanguageSwitcher />
                 <ThemeToggle />
               </div>
+              <Link
+                href={localePath(locale, "/contact")}
+                className={buttonVariants({ size: "sm" })}
+                onClick={() => setOpen(false)}
+              >
+                {dict.nav.getQuote}
+              </Link>
             </div>
           </Container>
         </div>

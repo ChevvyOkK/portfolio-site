@@ -61,8 +61,30 @@ export type Project = Omit<ProjectBase, "screenshots"> &
 /** The subset a card needs — kept small because cards render inside a client component. */
 export type ProjectSummary = Pick<
   Project,
-  "slug" | "title" | "tagline" | "type" | "status" | "pitch" | "stack"
+  "slug" | "title" | "tagline" | "type" | "status" | "pitch" | "stack" | "screenshots" | "links"
 >;
+
+/** "done" and "in-progress" describe repo maturity, not whether a visitor can try it —
+ *  a project with a live demo reads as active work in progress, never as unfinished. */
+export type DisplayStatus = "done" | "active" | "in-progress";
+
+export function getDisplayStatus(project: Pick<ProjectBase, "status" | "links">): DisplayStatus {
+  if (project.status === "done") return "done";
+  return project.links.demo ? "active" : "in-progress";
+}
+
+/**
+ * Curated homepage order — a small, deliberately varied cross-section rather than
+ * every project in stack order. `size` drives the editorial large/medium card grid.
+ */
+export const FEATURED_PROJECTS: { slug: ProjectSlug; size: "lg" | "md" }[] = [
+  { slug: "contextguard", size: "lg" },
+  { slug: "skillforge", size: "lg" },
+  { slug: "aether-agency", size: "md" },
+  { slug: "nexuspc", size: "md" },
+  { slug: "swarm-arena", size: "md" },
+  { slug: "evosim", size: "md" },
+];
 
 export const PROJECT_BASE: ProjectBase[] = [
   {
@@ -231,11 +253,20 @@ export function toSummary(project: Project): ProjectSummary {
     status: project.status,
     pitch: project.pitch,
     stack: project.stack,
+    screenshots: project.screenshots,
+    links: project.links,
   };
 }
 
 export function getProjectSummaries(locale: Locale): ProjectSummary[] {
   return getProjects(locale).map(toSummary);
+}
+
+export function getFeaturedProjectSummaries(locale: Locale): ProjectSummary[] {
+  const summaries = new Map(getProjectSummaries(locale).map((project) => [project.slug, project]));
+  return FEATURED_PROJECTS.map((entry) => summaries.get(entry.slug)).filter(
+    (project): project is ProjectSummary => Boolean(project),
+  );
 }
 
 export const PROJECT_COUNT = PROJECT_BASE.length;

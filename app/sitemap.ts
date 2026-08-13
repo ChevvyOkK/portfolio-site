@@ -3,7 +3,7 @@ import { PROJECT_BASE } from "@/content/projects";
 import { localePath, LOCALES } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
 
-const STATIC_PATHS = ["/", "/projects", "/about", "/contact"];
+const STATIC_PATHS = ["/", "/services", "/projects", "/about", "/contact"];
 
 /**
  * Every page is listed once per locale, and each entry declares the other language

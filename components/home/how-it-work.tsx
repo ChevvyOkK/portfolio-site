@@ -5,10 +5,10 @@ import { useDictionary } from "@/components/i18n/locale-provider";
 import { Container } from "@/components/ui/container";
 import { cn } from "@/lib/cn";
 
-export function ArchitectureLayers() {
+export function HowItWork() {
   const [active, setActive] = useState(0);
   const dict = useDictionary();
-  const { eyebrow, title, layers } = dict.home.approach;
+  const { eyebrow, title, steps } = dict.home.howItWork;
 
   return (
     <section className="border-b border-border py-20">
@@ -17,9 +17,9 @@ export function ArchitectureLayers() {
         <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
 
         <div className="mt-10 grid gap-3 sm:grid-cols-4">
-          {layers.map((layer, index) => (
+          {steps.map((step, index) => (
             <button
-              key={layer.name}
+              key={step.name}
               type="button"
               onClick={() => setActive(index)}
               aria-expanded={active === index}
@@ -30,12 +30,13 @@ export function ArchitectureLayers() {
                   : "border-border bg-surface hover:bg-surface-hover",
               )}
             >
-              <span className="text-sm font-semibold">{layer.name}</span>
+              <span className="text-xs text-muted">{index + 1}</span>
+              <span className="mt-1 block text-sm font-semibold">{step.name}</span>
             </button>
           ))}
         </div>
 
-        <p className="mt-6 max-w-2xl text-muted">{layers[active].description}</p>
+        <p className="mt-6 max-w-2xl text-muted">{steps[active].description}</p>
       </Container>
     </section>
   );

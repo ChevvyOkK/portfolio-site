@@ -3,13 +3,12 @@ import type { ProjectSlug } from "./projects";
 
 /**
  * Личные данные для страницы «Обо мне». Всё здесь — факты, которые можно проверить;
- * если что-то меняется (курс, город, доступность), правится только этот блок.
+ * если что-то меняется (город, доступность), правится только этот блок.
  */
 export type Profile = {
   name: string;
   headline: Localized<string>;
   location: Localized<string>;
-  status: Localized<string>;
   availability: Localized<string>;
   languages: Localized<{ name: string; level: string }[]>;
   handle: string;
@@ -19,31 +18,27 @@ export const PROFILE: Profile = {
   name: "Pavel Dounar",
   handle: "ChevvyOkK",
   headline: {
-    ru: "Разработчик и студент технической информатики",
-    en: "Developer and computer engineering student",
+    ru: "Full-stack разработчик",
+    en: "Full-stack developer",
   },
   location: {
-    ru: "Вроцлав, Польша",
-    en: "Wrocław, Poland",
-  },
-  status: {
-    ru: "Учусь на технической информатике (Informatyka Techniczna) в Политехнике Вроцлавской и параллельно веду собственные проекты",
-    en: "Studying Computer Engineering (Informatyka Techniczna) at Wrocław University of Science and Technology while building my own projects",
+    ru: "Вроцлав, Польша (работаю удалённо)",
+    en: "Wrocław, Poland (working remotely)",
   },
   availability: {
-    ru: "Стажировки, part-time и разовые проекты",
-    en: "Internships, part-time work and one-off projects",
+    ru: "Сейчас беру новые проекты",
+    en: "Available for new projects",
   },
   languages: {
     ru: [
       { name: "Русский", level: "родной" },
       { name: "Польский", level: "B2" },
-      { name: "Английский", level: "базовый; техническую документацию читаю свободно" },
+      { name: "Английский", level: "рабочий" },
     ],
     en: [
       { name: "Russian", level: "native" },
       { name: "Polish", level: "B2" },
-      { name: "English", level: "basic; I read technical documentation comfortably" },
+      { name: "English", level: "working proficiency" },
     ],
   },
 };
@@ -61,18 +56,17 @@ export type AboutContent = {
 const RU: AboutContent = {
   title: "Пишу код, разбираюсь в технологиях и довожу проекты до конца",
   lead: [
-    "Меня зовут Pavel Dounar. Я учусь на технической информатике в Политехнике Вроцлавской и параллельно строю собственное портфолио из проектов, каждый из которых доведён до работающего состояния, а не до наброска.",
+    "Меня зовут Pavel Dounar. Я full-stack разработчик — занимаюсь сайтами, веб-приложениями, backend и SaaS-продуктами. Могу собрать проект с нуля или подключиться к существующему коду, разобраться в нём и продолжить разработку.",
     "Мне интереснее всего то место, где сходятся алгоритмы и продукт: когда решение нужно не просто придумать, а объяснить, протестировать, задеплоить и потом за него отвечать.",
   ],
   story: [
-    "Учиться программированию по туториалам легко ровно до момента, когда нужно принять первое собственное решение — какую структуру данных выбрать, где провести границу между слоями, что делать, если пользователь закроет приложение посреди записи в базу. Ни один туториал этого не показывает, потому что в туториале ничего не ломается.",
-    "Поэтому я строю портфолио не из однотипных проектов на одном стеке, а из задач, каждая из которых заставляет разбираться в чём-то новом: нативный десктоп на C++ и Qt, full-stack сервис с настоящей авторизацией, симуляция на Rust и WebAssembly, авторитетный игровой сервер с real-time протоколом, CLI-инструменты и мониторинг без единого сервера.",
+    "Портфолио собрано не из однотипных проектов на одном стеке, а из задач, каждая из которых требует разобраться в чём-то новом: нативный десктоп на C++ и Qt, full-stack сервис с настоящей авторизацией, симуляция на Rust и WebAssembly, авторитетный игровой сервер с real-time протоколом, CLI-инструменты и мониторинг без единого сервера.",
     "Почти каждый из этих проектов породил следующий. Час, потерянный на молчаливую ошибку конфигурации при деплое SkillForge, превратился в CLI `envcheck`. Опыт деплоя на бесплатные тарифы, где сервисы засыпают от простоя, превратился в StatusForge с его 60-секундным таймаутом. Работа с ИИ-инструментами и непрозрачный счёт за токены — в ContextGuard.",
   ],
   principles: [
     {
       title: "Проект считается сделанным, когда он работает у пользователя",
-      body: "Не когда «запускается локально». Восемь из десяти проектов портфолио имеют живое демо или релиз, который можно скачать и запустить; остальное — деплой, конфигурация, дистрибутив и всё, что обычно откладывают на потом.",
+      body: "Не когда «запускается локально». Большинство проектов портфолио имеют живое демо или релиз, который можно скачать и запустить; остальное — деплой, конфигурация, дистрибутив и всё, что обычно откладывают на потом.",
     },
     {
       title: "Тесты пишутся ради багов, а не ради процента покрытия",
@@ -141,27 +135,26 @@ const RU: AboutContent = {
     },
   ],
   next: [
-    "Углубляюсь в Rust и системное программирование — это направление, в котором мне интереснее всего работать дальше.",
+    "Углубляюсь в Rust и системное программирование — направление, в котором мне интереснее всего работать дальше.",
     "Довожу ContextGuard от рабочего инструмента до продукта с реальными пользователями: сейчас это CLI, API, дашборд и плагин для IDE.",
-    "Ищу стажировку или part-time, где можно писать код в команде и отвечать за результат, а не только за задачу.",
+    "Беру новые проекты — от небольшого сайта или доработки до полноценного продукта с нуля.",
   ],
 };
 
 const EN: AboutContent = {
   title: "I write code, dig into how things work, and finish what I start",
   lead: [
-    "My name is Pavel Dounar. I study Computer Engineering at Wrocław University of Science and Technology and build a portfolio of projects on the side — each one taken to a working state rather than left as a sketch.",
+    "My name is Pavel Dounar. I'm a full-stack developer working across frontend, backend and infrastructure — from simple websites to SaaS applications and real-time systems. I can build a project from scratch or join an existing codebase and keep it moving.",
     "What interests me most is where algorithms meet product: when a solution has to be not only invented but explained, tested, deployed and then lived with.",
   ],
   story: [
-    "Learning to program from tutorials is easy right up to the first decision that is genuinely yours — which data structure to pick, where to draw the line between layers, what happens if the user closes the app mid-write. No tutorial shows you that, because nothing in a tutorial ever breaks.",
-    "So I build my portfolio out of problems that each force something new rather than out of ten variations of the same stack: a native C++/Qt desktop app, a full-stack service with real authentication, a Rust and WebAssembly simulation, an authoritative game server with a real-time protocol, CLI tooling, and monitoring with no server at all.",
+    "This portfolio isn't ten variations of the same stack — each project forces something new: a native C++/Qt desktop app, a full-stack service with real authentication, a Rust and WebAssembly simulation, an authoritative game server with a real-time protocol, CLI tooling, and monitoring with no server at all.",
     "Almost every one of these projects produced the next. An hour lost to a silent misconfiguration while deploying SkillForge became the `envcheck` CLI. Deploying to free tiers where services fall asleep became StatusForge and its 60-second timeout. Working with AI tooling and an opaque token bill became ContextGuard.",
   ],
   principles: [
     {
       title: "A project is done when it works for a user",
-      body: 'Not when it "runs locally". Eight of the ten projects here have a live demo or a downloadable release; the rest of the work is deployment, configuration and distribution — the part usually postponed forever.',
+      body: 'Not when it "runs locally". Most of the projects here have a live demo or a downloadable release; the rest of the work is deployment, configuration and distribution — the part usually postponed forever.',
     },
     {
       title: "Tests exist to catch bugs, not to raise a coverage number",
@@ -232,7 +225,7 @@ const EN: AboutContent = {
   next: [
     "Going deeper into Rust and systems programming — that's the direction I most want to keep working in.",
     "Taking ContextGuard from a working tool to a product with real users: today it's a CLI, an API, a dashboard and an IDE plugin.",
-    "Looking for an internship or part-time role where I can write code in a team and own an outcome, not just a ticket.",
+    "Taking on new projects — from a small website or a fix to a full product built from scratch.",
   ],
 };
 

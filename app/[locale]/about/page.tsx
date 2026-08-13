@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Languages, MapPin, Search, GraduationCap } from "lucide-react";
+import { Languages, MapPin, Search } from "lucide-react";
 import { GithubIcon } from "@/components/icons/github-icon";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -44,8 +44,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
 
   const profileRows = [
     { icon: MapPin, label: dict.about.profile.location, value: PROFILE.location[locale] },
-    { icon: GraduationCap, label: dict.about.profile.status, value: PROFILE.status[locale] },
-    { icon: Search, label: dict.about.profile.focus, value: PROFILE.availability[locale] },
+    { icon: Search, label: dict.about.profile.availability, value: PROFILE.availability[locale] },
     {
       icon: Languages,
       label: dict.about.profile.languages,

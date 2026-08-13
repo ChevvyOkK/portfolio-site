@@ -25,6 +25,20 @@ export const SKILL_CATEGORY_LABELS: Record<Locale, Record<SkillCategory, string>
   },
 };
 
+/** Compact, commercially-legible stack shown on the homepage — a subset of SKILLS below. */
+export const CORE_STACK = [
+  "React",
+  "Next.js",
+  "TypeScript",
+  "JavaScript",
+  "Node.js",
+  "NestJS",
+  "PostgreSQL",
+  "Docker",
+  "REST API",
+  "WebSockets",
+];
+
 export const SKILLS: Skill[] = [
   {
     name: "TypeScript",

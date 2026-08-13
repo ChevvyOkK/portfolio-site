@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
-import { ArchitectureLayers } from "@/components/home/architecture-layers";
-import { ContactCta } from "@/components/home/contact-cta";
+import { AboutTeaser } from "@/components/home/about-teaser";
+import { AddonsStrip } from "@/components/home/addons-strip";
+import { AiRescue } from "@/components/home/ai-rescue";
+import { FeaturedWork } from "@/components/home/featured-work";
+import { FinalCta } from "@/components/home/final-cta";
 import { Hero } from "@/components/home/hero";
-import { ProjectShowcase } from "@/components/home/project-showcase";
-import { StatsStrip } from "@/components/home/stats-strip";
-import { TechMarquee } from "@/components/home/tech-marquee";
+import { HowItWork } from "@/components/home/how-it-work";
+import { ServicesGrid } from "@/components/home/services-grid";
+import { WhatYouGet } from "@/components/home/what-you-get";
 import { Reveal } from "@/components/motion/reveal";
-import { PROJECT_COUNT } from "@/content/projects";
 import { isLocale } from "@/lib/i18n";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
@@ -15,17 +17,30 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <>
-      <Hero projectCount={PROJECT_COUNT} />
-      <StatsStrip locale={locale} />
-      <TechMarquee locale={locale} />
+      <Hero />
       <Reveal>
-        <ProjectShowcase locale={locale} />
+        <ServicesGrid locale={locale} />
       </Reveal>
       <Reveal>
-        <ArchitectureLayers />
+        <FeaturedWork locale={locale} />
       </Reveal>
       <Reveal>
-        <ContactCta locale={locale} />
+        <AddonsStrip locale={locale} />
+      </Reveal>
+      <Reveal>
+        <AiRescue locale={locale} />
+      </Reveal>
+      <Reveal>
+        <HowItWork />
+      </Reveal>
+      <Reveal>
+        <WhatYouGet locale={locale} />
+      </Reveal>
+      <Reveal>
+        <AboutTeaser locale={locale} />
+      </Reveal>
+      <Reveal>
+        <FinalCta locale={locale} />
       </Reveal>
     </>
   );

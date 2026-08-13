@@ -6,7 +6,6 @@ import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { PageTransition } from "@/components/motion/page-transition";
-import { PerspectiveProvider } from "@/components/perspective/perspective-provider";
 import { getDictionary } from "@/content/i18n";
 import { HTML_LANG, isLocale, LOCALES, OG_LOCALE } from "@/lib/i18n";
 import { localeAlternates, SITE_URL } from "@/lib/site";
@@ -91,13 +90,11 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           {dict.common.skipToContent}
         </a>
         <LocaleProvider locale={locale} dict={dict}>
-          <PerspectiveProvider>
-            <Header />
-            <main id="main-content" className="flex flex-1 flex-col">
-              <PageTransition>{children}</PageTransition>
-            </main>
-            <Footer locale={locale} />
-          </PerspectiveProvider>
+          <Header />
+          <main id="main-content" className="flex flex-1 flex-col">
+            <PageTransition>{children}</PageTransition>
+          </main>
+          <Footer locale={locale} />
         </LocaleProvider>
       </body>
     </html>

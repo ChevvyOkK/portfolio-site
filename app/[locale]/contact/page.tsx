@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Mail, Send } from "lucide-react";
+import { QuoteForm } from "@/components/contact/quote-form";
 import { GithubIcon } from "@/components/icons/github-icon";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
@@ -80,6 +81,10 @@ export default async function ContactPage({ params }: ContactPageProps) {
       </div>
 
       <p className="mt-8 max-w-xl text-sm text-muted">{dict.contact.note}</p>
+
+      <div className="mt-10 max-w-2xl">
+        <QuoteForm />
+      </div>
     </Container>
   );
 }
