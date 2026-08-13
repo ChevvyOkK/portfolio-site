@@ -18,7 +18,8 @@ export type ProjectSlug =
   | "envcheck"
   | "swarm-arena"
   | "statusforge"
-  | "contextguard";
+  | "contextguard"
+  | "cafe-website";
 
 /**
  * Language-neutral half of a project: everything that must never diverge between
@@ -177,6 +178,17 @@ export const PROJECT_BASE: ProjectBase[] = [
       demo: "https://contextguard-web.vercel.app",
     },
     screenshots: ["/screenshots/contextguard/dashboard.jpg"],
+  },
+  {
+    slug: "cafe-website",
+    type: "site",
+    status: "done",
+    stack: ["React 19", "TypeScript", "Vite", "Tailwind CSS 4", "Framer Motion", "React Router", "React Leaflet"],
+    links: {
+      github: "https://github.com/ChevvyOkK/cafe-website",
+      demo: "https://cafe-website-psi-pied.vercel.app",
+    },
+    screenshots: ["/screenshots/cafe-website/hero.jpg", "/screenshots/cafe-website/menu.jpg"],
   },
 ];
 

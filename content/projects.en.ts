@@ -553,4 +553,63 @@ export const PROJECT_COPY_EN: Record<ProjectSlug, ProjectCopy> = {
     ],
     screenshotAlts: ["The ContextGuard dashboard showing daily token spend"],
   },
+
+  "cafe-website": {
+    title: "Brew & Co",
+    tagline:
+      "A specialty-coffee brand site that behaves like a real commerce product — accounts, cart, reservations and loyalty — with the entire backend simulated in localStorage.",
+    pitch: {
+      engineer:
+        "React 19 + TypeScript on Vite: seven contexts driving auth, cart, notifications and wishlist, all state persisted to localStorage behind the same interfaces a real API would expose.",
+      recruiter:
+        "The widest feature surface in this portfolio for a single frontend — ordering, reservations, loyalty, reviews and events — built and wired without a backend to lean on.",
+      client:
+        "Order ahead, book a table at any of three locations, and earn points on every visit — everything a specialty-coffee regular actually uses.",
+    },
+    problem: [
+      "Most portfolio sites either show a static design or a thin CRUD demo. The goal here was harder: build every flow a real cafe's ordering and loyalty system would need — cart, checkout, reservations, accounts, points, reviews — and make each one feel like it is talking to a backend, without writing one.",
+      "The constraint was deliberate. With no server to fall back on, every piece of state — a logged-in session, a placed order, a table booking, a star rating — has to be modelled, persisted and kept consistent entirely on the client.",
+    ],
+    approach: [
+      "Seven React contexts (`Auth`, `Cart`, `UI`, `Notifications`, `Wishlist`, `Theme`) each own one slice of state and persist it to `localStorage` through a single typed `loadJson`/`saveJson` pair in `lib/storage.ts` — swapping in a real API later would mean replacing that one module, not rewriting the app.",
+      "The cart computes price server-side-style: size and milk surcharges, extras, a loyalty-points discount and a delivery fee (waived above a threshold) are all derived in `CartContext` from the raw line items, never stored as a precomputed total — so the numbers can't drift out of sync with the cart contents.",
+      "A delivery-zone check hashes the typed address into a deterministic in-zone/out-of-zone result and an ETA, so the same address always resolves the same way and checkout is blocked outside the zone — a small piece of domain logic standing in for a real geocoding call.",
+      "Post-order reviews close the loop the scaffolding had left open: the `Review` type and a reserved `brew_reviews` storage key existed but nothing wrote to them until this pass added a rating step on the order-tracking page that feeds a live per-item aggregate shown back on the menu.",
+      "Three named locations, each with its own hours, phone number and map marker, back a location switcher on the contact page and a location field on the booking flow — the kind of multi-branch detail that turns a single storefront into something that reads like an actual small chain.",
+    ],
+    highlights: [
+      "A full commerce and loyalty simulation — cart, checkout, reservations, accounts, points, gift cards, subscriptions — running entirely client-side with no backend",
+      "Cart totals (points discount, delivery fee, free-delivery threshold) are always derived from line items, never cached as a stale number",
+      "A deterministic delivery-zone/ETA check gates checkout instead of accepting any address unconditionally",
+      "Order reviews feed a live aggregate rating shown on every menu card — closing a `Review` type and storage key that existed in the codebase but were never wired up",
+      "Three locations with independent hours and map markers, selectable from both the contact page and the reservation flow",
+      "An events section with RSVP, a 404 page and a top-level error boundary — the small pieces of production polish a design mockup usually skips",
+    ],
+    challenges: [
+      {
+        title: "A modal invisible behind its own map",
+        body: "Opening the reservation modal while the contact section's Leaflet map was on screen showed only half the dialog — the right side was silently painted over. Leaflet's internal panes use z-index values up to 700 for markers and popups, and the map's wrapper `div` had `position: relative` but no z-index of its own, so it never formed a stacking context to contain them; those high z-index panes escaped upward past the modal's `z-[240]`. The fix was a CSS `isolate` on the map wrapper, forcing its entire subtree — panes included — to stay below the modal regardless of Leaflet's internal numbers.",
+      },
+      {
+        title: "Locale leaking into English copy",
+        body: "Number and date formatting called `toLocaleString()`/`toLocaleDateString()` with no locale argument, so they silently followed the browser's language rather than the site's. In a Russian-language browser, the hero's review count rendered as \"2 179\" with a non-breaking space instead of \"2,179\", and event dates rendered in Russian on an English page. Every call was pinned to an explicit `en-US` locale so the formatting matches the copy regardless of who's viewing it.",
+      },
+    ],
+    results: [
+      "Deployed and live, with every flow — sign-up, ordering, booking, reviewing, RSVP-ing to an event — working end to end on top of nothing but `localStorage`",
+      "Clean `tsc -b` and `vite build` with zero new lint warnings across the feature additions",
+      "A genuine second-pass improvement on existing scaffolding rather than a rebuild: the review system and delivery-fee logic complete features the original data model had already anticipated",
+    ],
+    role: "Feature design and full implementation of the ordering, reservation, review and events systems; the context/storage architecture; and finding and fixing the Leaflet stacking-context and locale bugs during manual testing.",
+    facts: [
+      { label: "State", value: "7 React contexts, persisted to localStorage" },
+      { label: "Commerce", value: "cart, checkout, delivery zones, loyalty points" },
+      { label: "Locations", value: "3, each with its own hours and map marker" },
+      { label: "Build", value: "tsc -b + vite build, zero errors" },
+    ],
+    screenshotAlts: [
+      "Brew & Co hero section with the aggregate rating badge",
+      "The menu grid with per-item ratings and dietary filters",
+    ],
+  },
 };
