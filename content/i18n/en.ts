@@ -211,12 +211,6 @@ export const en: Dictionary = {
 
   about: {
     eyebrow: "About me",
-    profile: {
-      location: "Location",
-      availability: "Status",
-      languages: "Languages",
-      github: "GitHub",
-    },
     sections: {
       story: "How this portfolio is built",
       principles: "The principles I write code by",

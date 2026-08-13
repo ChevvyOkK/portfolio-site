@@ -34,19 +34,29 @@ export function ProjectCard({
         )}
       >
         {thumbnail && (
-          <div
-            className={cn(
-              "relative overflow-hidden bg-surface-hover",
-              size === "lg" ? "aspect-[16/10]" : "aspect-video",
-            )}
-          >
-            <Image
-              src={thumbnail.src}
-              alt={thumbnail.alt}
-              fill
-              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            />
+          <div>
+            <div
+              className="flex items-center gap-1.5 border-b border-border/70 bg-surface-hover px-3 py-2"
+              aria-hidden="true"
+            >
+              <span className="h-2 w-2 rounded-full bg-red-400/70" />
+              <span className="h-2 w-2 rounded-full bg-amber-400/70" />
+              <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
+            </div>
+            <div
+              className={cn(
+                "relative overflow-hidden bg-surface-hover",
+                size === "lg" ? "aspect-[16/10]" : "aspect-video",
+              )}
+            >
+              <Image
+                src={thumbnail.src}
+                alt={thumbnail.alt}
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </div>
           </div>
         )}
 

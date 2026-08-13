@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Languages, MapPin, Search } from "lucide-react";
-import { GithubIcon } from "@/components/icons/github-icon";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { RichText } from "@/components/ui/rich-text";
-import { getAboutContent, PROFILE } from "@/content/about";
+import { getAboutContent } from "@/content/about";
 import { getDictionary } from "@/content/i18n";
 import { getPortfolioStats, getProjects } from "@/content/projects";
 import { SKILL_CATEGORY_LABELS, SKILL_CATEGORY_ORDER, getSkillsByCategory } from "@/content/skills";
-import { GITHUB_URL } from "@/lib/contact";
 import { isLocale, localePath, pluralize } from "@/lib/i18n";
 import { localeAlternates } from "@/lib/site";
 
@@ -42,18 +39,6 @@ export default async function AboutPage({ params }: AboutPageProps) {
   const projects = getProjects(locale);
   const titleBySlug = new Map(projects.map((project) => [project.slug, project.title]));
 
-  const profileRows = [
-    { icon: MapPin, label: dict.about.profile.location, value: PROFILE.location[locale] },
-    { icon: Search, label: dict.about.profile.availability, value: PROFILE.availability[locale] },
-    {
-      icon: Languages,
-      label: dict.about.profile.languages,
-      value: PROFILE.languages[locale]
-        .map((language) => `${language.name} — ${language.level}`)
-        .join(", "),
-    },
-  ];
-
   const numbers = [
     { value: stats.projects, forms: dict.home.stats.projects },
     { value: stats.technologies, forms: dict.home.stats.technologies },
@@ -70,48 +55,12 @@ export default async function AboutPage({ params }: AboutPageProps) {
         {about.title}
       </h1>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1.6fr_1fr]">
-        <div className="max-w-2xl space-y-4">
-          {about.lead.map((paragraph) => (
-            <p key={paragraph} className="text-lg text-muted">
-              {paragraph}
-            </p>
-          ))}
-        </div>
-
-        <Card className="h-fit">
-          <p className="text-lg font-semibold">{PROFILE.headline[locale]}</p>
-
-          <dl className="mt-5 space-y-4">
-            {profileRows.map((row) => (
-              <div key={row.label} className="flex gap-3">
-                <row.icon className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                <div>
-                  <dt className="text-xs tracking-wide text-muted uppercase">{row.label}</dt>
-                  <dd className="mt-0.5 text-sm text-foreground">{row.value}</dd>
-                </div>
-              </div>
-            ))}
-            <div className="flex gap-3">
-              <GithubIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-              <div>
-                <dt className="text-xs tracking-wide text-muted uppercase">
-                  {dict.about.profile.github}
-                </dt>
-                <dd className="mt-0.5 text-sm">
-                  <a
-                    href={GITHUB_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-accent hover:underline"
-                  >
-                    @{PROFILE.handle}
-                  </a>
-                </dd>
-              </div>
-            </div>
-          </dl>
-        </Card>
+      <div className="mt-8 max-w-2xl space-y-4">
+        {about.lead.map((paragraph) => (
+          <p key={paragraph} className="text-lg text-muted">
+            {paragraph}
+          </p>
+        ))}
       </div>
 
       <section className="mt-20">

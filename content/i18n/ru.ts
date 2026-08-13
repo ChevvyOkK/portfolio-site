@@ -216,12 +216,6 @@ export const ru = {
 
   about: {
     eyebrow: "Обо мне",
-    profile: {
-      location: "Город",
-      availability: "Статус",
-      languages: "Языки",
-      github: "GitHub",
-    },
     sections: {
       story: "Как устроено портфолио",
       principles: "Принципы, по которым я пишу код",

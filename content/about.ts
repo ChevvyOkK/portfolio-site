@@ -1,47 +1,5 @@
-import type { Locale, Localized } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import type { ProjectSlug } from "./projects";
-
-/**
- * Личные данные для страницы «Обо мне». Всё здесь — факты, которые можно проверить;
- * если что-то меняется (город, доступность), правится только этот блок.
- */
-export type Profile = {
-  name: string;
-  headline: Localized<string>;
-  location: Localized<string>;
-  availability: Localized<string>;
-  languages: Localized<{ name: string; level: string }[]>;
-  handle: string;
-};
-
-export const PROFILE: Profile = {
-  name: "ChevvyOkK",
-  handle: "ChevvyOkK",
-  headline: {
-    ru: "Full-stack разработчик",
-    en: "Full-stack developer",
-  },
-  location: {
-    ru: "Вроцлав, Польша (работаю удалённо)",
-    en: "Wrocław, Poland (working remotely)",
-  },
-  availability: {
-    ru: "Сейчас беру новые проекты",
-    en: "Available for new projects",
-  },
-  languages: {
-    ru: [
-      { name: "Русский", level: "родной" },
-      { name: "Польский", level: "B2" },
-      { name: "Английский", level: "рабочий" },
-    ],
-    en: [
-      { name: "Russian", level: "native" },
-      { name: "Polish", level: "B2" },
-      { name: "English", level: "working proficiency" },
-    ],
-  },
-};
 
 export type AboutContent = {
   title: string;
