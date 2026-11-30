@@ -1,5 +1,9 @@
 # portfolio-site
 
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white) ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?logo=playwright&logoColor=white)
+
+**Демо:** https://portfolio-site-tau-three-91.vercel.app
+
 Двуязычное (RU / EN) портфолио на Next.js 16 (App Router), TypeScript и Tailwind CSS 4.
 Все страницы генерируются статически, в рантайме нет ни одного запроса к API или базе.
 
