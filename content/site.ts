@@ -124,6 +124,7 @@ const PROJECTS: ProjectBase[][] = [
       tags: ["JavaScript", "GitHub Actions"],
       demo: "https://statusforge-one.vercel.app",
     },
+    { repo: "rp-server-manager", tags: ["Tauri 2", "Rust", "Vue 3"], tests: [32] },
     { repo: "devflow-studio", tags: ["C++20", "Qt 6"] },
     { repo: "envcheck", tags: ["Rust", "CLI"] },
     { repo: "contextguard", tags: ["JavaScript", "CLI"], demo: "https://contextguard.tech/" },
@@ -195,7 +196,7 @@ const ru: Content = {
   meta: {
     title: "Павел Довнар — игры, серверы, веб",
     description:
-      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 20 открытых проектов, 737 тестов в CI.",
+      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 21 открытый проект, 769 тестов в CI.",
     ogTagline: "Серверы GTA5 RP, игры, сайты и приложения",
   },
   ui: {
@@ -209,7 +210,7 @@ const ru: Content = {
     hire: "Открыт к предложениям",
     menuLabel: "Главное меню",
     keys: { select: "выбор", open: "открыть", back: "назад" },
-    status: { passing: "passing", tests: "737 тестов" },
+    status: { passing: "passing", tests: "769 тестов" },
     close: "ESC",
     closeWindow: "Закрыть",
     category: "КАТЕГОРИЯ",
@@ -228,12 +229,12 @@ const ru: Content = {
     projects: {
       mode: "РЕЖИМ 01",
       text: "Четыре категории: серверы GTA5 RP, игры, сайты и приложения. Открой любую, и всплывёт окно с проектами.",
-      chips: ["20 проектов", "4 категории"],
+      chips: ["21 проект", "4 категории"],
     },
     skills: {
       mode: "РЕЖИМ 02",
       text: "Дерево прокачки: язык, игровые платформы, данные и инфраструктура. Только то, что есть в реальном коде.",
-      chips: ["17 навыков", "737 тестов"],
+      chips: ["17 навыков", "769 тестов"],
     },
     about: {
       mode: "РЕЖИМ 03",
@@ -338,6 +339,10 @@ const ru: Content = {
             "Статус-страница для сервисов: проверки по cron в GitHub Actions, git вместо базы, без сервера.",
           ],
           [
+            "Менеджер игрового сервера",
+            "Десктоп-приложение на Tauri: запуск и остановка сервера FiveM, живые логи с фильтром, редактор конфига с проверкой, бэкапы базы, CPU и память.",
+          ],
+          [
             "DevFlow Studio",
             "Десктоп-приложение: задачи, заметки и сниппеты, полнотекстовый поиск, undo/redo по всему приложению.",
           ],
@@ -354,8 +359,8 @@ const ru: Content = {
     sub: "Дерево прокачки. Уровень — сколько это использовано в реальных проектах",
     branches: branches(["ЯЗЫК", "ИГРОВЫЕ ПЛАТФОРМЫ", "ДАННЫЕ", "ЕЩЁ", "ИНФРАСТРУКТУРА"]),
     achievements: [
-      { value: "737", label: "тестов проходят в CI" },
-      { value: "20", label: "открытых проектов" },
+      { value: "769", label: "тестов проходят в CI" },
+      { value: "21", label: "открытый проект" },
       { value: "2", label: "мультиплеерные платформы" },
       { value: "B2+", label: "английский" },
     ],
@@ -377,7 +382,7 @@ const en: Content = {
   meta: {
     title: "Pavel Dounar — games, servers, web",
     description:
-      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 20 public projects, 737 tests in CI.",
+      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 21 public projects, 769 tests in CI.",
     ogTagline: "GTA5 RP servers, games, websites and apps",
   },
   ui: {
@@ -391,7 +396,7 @@ const en: Content = {
     hire: "Open to offers",
     menuLabel: "Main menu",
     keys: { select: "select", open: "open", back: "back" },
-    status: { passing: "passing", tests: "737 tests" },
+    status: { passing: "passing", tests: "769 tests" },
     close: "ESC",
     closeWindow: "Close",
     category: "CATEGORY",
@@ -410,12 +415,12 @@ const en: Content = {
     projects: {
       mode: "MODE 01",
       text: "Four categories: GTA5 RP servers, games, websites and apps. Open any of them and a window with the projects pops up.",
-      chips: ["20 projects", "4 categories"],
+      chips: ["21 projects", "4 categories"],
     },
     skills: {
       mode: "MODE 02",
       text: "A skill tree: language, game platforms, data and infrastructure. Only what is in real code.",
-      chips: ["17 skills", "737 tests"],
+      chips: ["17 skills", "769 tests"],
     },
     about: {
       mode: "MODE 03",
@@ -520,6 +525,10 @@ const en: Content = {
             "A status page for services: cron checks in GitHub Actions, git instead of a database, no server.",
           ],
           [
+            "Game server manager",
+            "A Tauri desktop app: start and stop a FiveM server, live logs with a filter, a validated config editor, database backups, CPU and memory.",
+          ],
+          [
             "DevFlow Studio",
             "A desktop app for tasks, notes and snippets with full-text search and app-wide undo/redo.",
           ],
@@ -536,8 +545,8 @@ const en: Content = {
     sub: "A skill tree. The level shows how much each one is used in real projects",
     branches: branches(["LANGUAGE", "GAME PLATFORMS", "DATA", "MORE", "INFRASTRUCTURE"]),
     achievements: [
-      { value: "737", label: "tests passing in CI" },
-      { value: "20", label: "public projects" },
+      { value: "769", label: "tests passing in CI" },
+      { value: "21", label: "public projects" },
       { value: "2", label: "multiplayer platforms" },
       { value: "B2+", label: "English" },
     ],
