@@ -64,6 +64,10 @@ a {
 
 /* ---------- stage ---------- */
 
+.game {
+  height: 100%;
+}
+
 .stage {
   position: fixed;
   inset: 0;
