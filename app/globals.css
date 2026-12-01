@@ -8,9 +8,9 @@
   --color-muted: #94a3b8;
   --color-amber: #ffb224;
   --color-teal: #3be8c6;
-  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space), var(--font-plex), ui-sans-serif, sans-serif;
-  --font-mono: var(--font-jb), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
 :root {

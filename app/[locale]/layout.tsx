@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { IBM_Plex_Sans, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import "@fontsource/space-grotesk/600.css";
+import "@fontsource/space-grotesk/700.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/600.css";
+import "@fontsource/jetbrains-mono/700.css";
 import "../globals.css";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { Footer } from "@/components/layout/footer";
@@ -9,27 +16,6 @@ import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { getContent } from "@/content/site";
 import { HTML_LANG, isLocale, LOCALES, OG_LOCALE } from "@/lib/i18n";
 import { localeAlternates, SITE_URL } from "@/lib/site";
-
-const space = Space_Grotesk({
-  variable: "--font-space",
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  display: "swap",
-});
-
-const plex = IBM_Plex_Sans({
-  variable: "--font-plex",
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jb",
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "600", "700"],
-  display: "swap",
-});
 
 export const viewport: Viewport = { themeColor: "#07090d", colorScheme: "dark" };
 
@@ -76,11 +62,7 @@ export default async function LocaleLayout({
   const content = getContent(locale);
 
   return (
-    <html
-      lang={HTML_LANG[locale]}
-      data-scroll-behavior="smooth"
-      className={`${space.variable} ${plex.variable} ${jetbrains.variable} h-full antialiased`}
-    >
+    <html lang={HTML_LANG[locale]} data-scroll-behavior="smooth" className="h-full antialiased">
       <body className="grain flex min-h-full flex-col">
         <a
           href="#main-content"
