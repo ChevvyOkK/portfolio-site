@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("the language switcher flips the page language", async ({ page }) => {
   await page.goto("/ru");
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await page.locator(".loader").waitFor({ state: "detached", timeout: 60_000 });
 
   await page.getByRole("link", { name: "Переключить на English" }).click();
 

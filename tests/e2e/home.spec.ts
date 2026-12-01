@@ -1,18 +1,31 @@
 import { expect, test } from "@playwright/test";
 
-test("the home page presents the developer and the five featured projects", async ({ page }) => {
+test("the city presents the developer, every district and the contacts", async ({ page }) => {
   await page.goto("/ru");
-  await expect(page.getByRole("heading", { level: 1, name: "Павел Довнар" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Павел Довнар" })).toBeAttached();
 
-  for (const name of [
+  for (const title of [
+    "Сервер, который не верит клиенту",
+    "Депо: каждая машина — сообщение",
+    "Радиовышка: игра ⇄ Discord",
+    "Хранилище, которое нельзя задюпать",
+    "Стройка по чертежу Menyoo",
+    "Над городом",
+  ]) {
+    await expect(page.getByRole("heading", { level: 2, name: title })).toBeAttached();
+  }
+
+  for (const repo of [
     "ragemp-rp-server",
-    "ragemp-admin-panel",
     "ragemp-discord-bridge",
     "fivem-rp-economy",
     "menyoo-map-converter",
   ]) {
-    await expect(page.getByRole("heading", { level: 3, name })).toBeAttached();
+    await expect(
+      page.locator(`a[href="https://github.com/ChevvyOkK/${repo}"]`).first(),
+    ).toBeAttached();
   }
+  await expect(page.getByText("238 юнит + 44 интеграционных")).toBeAttached();
 
   await expect(page.getByRole("link", { name: /Telegram/ }).first()).toHaveAttribute(
     "href",
@@ -24,32 +37,35 @@ test("the home page presents the developer and the five featured projects", asyn
   );
 });
 
-test("interactive anti-dupe lab simulates naive race vs row locks", async ({ page }) => {
-  await page.goto("/ru");
-  await page.getByRole("button", { name: /Наивно/ }).click();
-  await page.getByRole("button", { name: /Запустить гонку/ }).click();
-  await expect(page.getByText(/ДЮП ОБНАРУЖЕН/)).toBeVisible({ timeout: 5000 });
-});
-
-test("header anchors scroll to the section", async ({ page }) => {
+test("number keys fly to a district and update the address", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/ru");
-  await page.getByRole("navigation", { name: "Основная навигация" }).getByText("Стек").click();
-  await expect(page).toHaveURL(/#stack$/);
-  await expect(page.getByRole("heading", { name: "Чем я пользуюсь" })).toBeInViewport({
-    timeout: 10_000,
+  await page.waitForFunction(() => document.documentElement.dataset.mode !== "pending");
+  await page.locator(".loader").waitFor({ state: "detached", timeout: 60_000 });
+
+  await page.keyboard.press("3");
+  await expect(page).toHaveURL(/#depot$/);
+  await expect(
+    page.getByRole("heading", { name: "Депо: каждая машина — сообщение" }),
+  ).toBeInViewport({ timeout: 15_000 });
+
+  await page.keyboard.press("7");
+  await expect(page).toHaveURL(/#overview$/);
+  await expect(page.getByRole("heading", { name: "Над городом" })).toBeInViewport({
+    timeout: 15_000,
   });
 });
 
-test("project screenshots and CV PDFs are served, not redirected to a locale", async ({
+test("the CV PDFs and the static city picture are served, not redirected to a locale", async ({
   request,
 }) => {
-  const shot = await request.get("/shots/auth.png", { maxRedirects: 0 });
-  expect(shot.status()).toBe(200);
-
-  const cvRu = await request.get("/cv/Pavel_Dounar_CV_RU.pdf", { maxRedirects: 0 });
-  expect(cvRu.status()).toBe(200);
-
-  const cvEn = await request.get("/cv/Pavel_Dounar_CV_EN.pdf", { maxRedirects: 0 });
-  expect(cvEn.status()).toBe(200);
+  for (const file of [
+    "/cv/Pavel_Dounar_CV_RU.pdf",
+    "/cv/Pavel_Dounar_CV_EN.pdf",
+    "/city/night-city-ru.jpg",
+    "/city/night-city-en.jpg",
+  ]) {
+    const response = await request.get(file, { maxRedirects: 0 });
+    expect(response.status(), file).toBe(200);
+  }
 });
