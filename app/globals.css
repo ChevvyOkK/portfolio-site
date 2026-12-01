@@ -28,7 +28,19 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font);
-  overflow: hidden;
+  /* clip, not hidden: a hidden box still scrolls during drag-select, sliding the off-screen panel into view. */
+  overflow: clip;
+  user-select: none;
+}
+
+.panel,
+.win {
+  user-select: text;
+}
+
+.stage canvas,
+.stage img {
+  -webkit-user-drag: none;
 }
 
 a {

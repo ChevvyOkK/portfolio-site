@@ -21,7 +21,7 @@ const FilmShader = {
         vec3 c = texture2D(tDiffuse, vUv).rgb;
       #endif
       c *= 1. - r * 1.25;
-      c += (rnd(vUv * 900. + fract(time)) - .5) * .05;
+      c += (rnd(vUv * 900. + fract(time)) - .5) * .035;
       gl_FragColor = vec4(c, 1.);
     }`,
 };
@@ -40,7 +40,8 @@ export function createPost(
 ): Post {
   // 8-bit targets, as in the r128 prototype: half-float ones keep sprite overlaps above
   // 1.0 and the bloom comes out noticeably hotter than the approved look.
-  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType });
+  // MSAA on the scene target: the renderer's own antialias does not apply to off-screen passes.
+  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, samples: 4 });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.85, 0.55, 0.62);

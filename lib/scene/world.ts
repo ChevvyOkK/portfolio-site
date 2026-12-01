@@ -34,7 +34,7 @@ export type World = {
 export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): World {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !options.light });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, options.light ? 1.5 : 2));
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog("#5a2f3c", 60, 260);
