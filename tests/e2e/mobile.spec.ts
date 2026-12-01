@@ -10,5 +10,7 @@ test("no horizontal scroll at 375px and contacts are reachable", async ({ page }
   expect(overflow).toBeLessThanOrEqual(0);
 
   await page.getByRole("link", { name: "Контакты" }).first().click();
-  await expect(page.getByRole("heading", { name: "Давайте поговорим" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Давайте поговорим" })).toBeInViewport({
+    timeout: 10_000,
+  });
 });

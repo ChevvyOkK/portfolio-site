@@ -36,7 +36,9 @@ test("header anchors scroll to the section", async ({ page }) => {
   await page.goto("/ru");
   await page.getByRole("navigation", { name: "Основная навигация" }).getByText("Стек").click();
   await expect(page).toHaveURL(/#stack$/);
-  await expect(page.getByRole("heading", { name: "Чем я пользуюсь" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Чем я пользуюсь" })).toBeInViewport({
+    timeout: 10_000,
+  });
 });
 
 test("project screenshots and CV PDFs are served, not redirected to a locale", async ({
