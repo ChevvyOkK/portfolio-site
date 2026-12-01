@@ -50,13 +50,13 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", fontSize: 112, fontWeight: 800, lineHeight: 0.95 }}>
+        <div style={{ display: "flex", fontSize: 96, fontWeight: 800, lineHeight: 0.95 }}>
           {hero.name}
         </div>
         <div
           style={{
             display: "flex",
-            fontSize: 112,
+            fontSize: 96,
             fontWeight: 800,
             lineHeight: 0.95,
             color: "#ffb23f",
