@@ -16,10 +16,9 @@ test("?static shows the pre-rendered frame and keeps the menu working", async ({
 });
 
 test.describe("with reduced motion", () => {
-  test("the scene is replaced by the still frame", async ({ page }) => {
+  test("the 3D scene still runs", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/en");
-    await expect(page.locator(".stage")).toHaveAttribute("data-stage", "static");
-    await expect(page.locator(".stage img")).toHaveAttribute("src", "/scene/still-en.jpg");
+    await expect(page.locator(".stage")).toHaveAttribute("data-stage", "webgl");
   });
 });

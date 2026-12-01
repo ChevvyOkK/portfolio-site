@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import type { SectionId } from "@/content/site";
-import { easeFactor, targetShot, WIDE_MIN } from "./camera-rig";
+import { easeFactor, targetShot, WIDE_MIN, shardShot } from "./camera-rig";
 import { createConstellation } from "./constellation";
 import { createCrystal } from "./crystal";
 import { LabelFactory } from "./kit";
 import { createPost, type Post } from "./post";
+import { createMeteors } from "./meteors";
 import { QualityGovernor } from "./quality";
 import { createShards, type ShardLabel } from "./shards";
 import { createSky } from "./sky";
@@ -46,6 +47,9 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
   const crystal = createCrystal(scene);
   const shards = createShards(scene, options.shardLabels, labels);
   const constellation = createConstellation(scene, labels);
+  const meteors = createMeteors(scene);
+  // Reduced motion keeps the scene but drops purely decorative movement.
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   void labels.redrawWhenFontsLoad();
 
   const post: Post | null = options.light ? null : createPost(renderer, scene, camera);
@@ -104,13 +108,10 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
 
     const width = window.innerWidth;
     const height = window.innerHeight;
-    const shot = targetShot(
-      mode ?? "home",
-      t,
-      width > WIDE_MIN,
-      crystal.position.x,
-      crystal.position.z,
-    );
+    const shot =
+      focused >= 0
+        ? shardShot(focused, t, width > WIDE_MIN)
+        : targetShot(mode ?? "home", t, width > WIDE_MIN, crystal.position.x, crystal.position.z);
     wantPos.fromArray(shot.pos);
     wantLook.fromArray(shot.look);
     const k = easeFactor(dt);
@@ -126,6 +127,7 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
     shards.update(t, dt, hovered, focused);
     constellation.update(t, k, mode === "skills");
     sky.update(t);
+    if (!calm) meteors.update(dt);
 
     const drop = governor?.sample(dt);
     if (drop) post?.disable(drop);

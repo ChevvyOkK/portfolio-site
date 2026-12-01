@@ -8,7 +8,8 @@ import { getContent } from "@/content/site";
 vi.mock("next/navigation", () => ({ usePathname: () => "/en" }));
 
 beforeEach(() => {
-  // jsdom has no matchMedia; reporting reduced motion keeps the scene on its still frame.
+  // jsdom has no WebGL: ?static keeps the stage on its still frame.
+  window.history.replaceState(null, "", "/en?static");
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: query.includes("reduced-motion"),
     addEventListener: vi.fn(),
@@ -29,7 +30,7 @@ function setup() {
 const menuButton = (name: string) => screen.getByRole("button", { name: new RegExp(name) });
 
 describe("GameMenu", () => {
-  it("shows the pre-rendered still instead of the scene when motion is reduced", () => {
+  it("shows the pre-rendered still with ?static", () => {
     setup();
     expect(screen.getByRole("img", { name: /valley at sunset/ })).toHaveAttribute(
       "src",

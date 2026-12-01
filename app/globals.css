@@ -580,8 +580,7 @@ a {
 .win-bg {
   position: fixed;
   inset: 0;
-  background: rgba(6, 6, 12, 0.55);
-  backdrop-filter: blur(3px);
+  background: linear-gradient(90deg, rgba(6, 6, 12, 0) 35%, rgba(6, 6, 12, 0.6) 70%);
   z-index: 9;
   opacity: 0;
   pointer-events: none;
@@ -589,10 +588,10 @@ a {
 }
 .win {
   position: fixed;
-  left: 50%;
+  right: 3vw;
   top: 50%;
   z-index: 10;
-  width: min(900px, 92vw);
+  width: min(640px, 48vw);
   max-height: 84vh;
   overflow-y: auto;
   overflow-x: hidden;
@@ -604,7 +603,7 @@ a {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translate(-50%, -46%) scale(0.94);
+  transform: translate(40px, -50%);
   transition:
     opacity 0.25s,
     transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -639,7 +638,7 @@ a {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translate(-50%, -50%) scale(1);
+  transform: translate(0, -50%);
   transition:
     opacity 0.25s,
     transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -647,6 +646,27 @@ a {
 .game[data-win="true"] .win-bg {
   opacity: 1;
   pointer-events: auto;
+}
+.game[data-win="true"] .panel[data-open="true"] {
+  transform: translateX(100%);
+}
+.panel[data-open="true"] > * {
+  animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.panel[data-open="true"] > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.panel[data-open="true"] > :nth-child(3) {
+  animation-delay: 0.14s;
+}
+.panel[data-open="true"] > :nth-child(n + 4) {
+  animation-delay: 0.2s;
+}
+.pj {
+  transition:
+    transform 0.25s,
+    border-color 0.25s,
+    box-shadow 0.25s;
 }
 .win-bar {
   display: flex;
@@ -703,6 +723,8 @@ a {
 }
 .pj:hover {
   border-color: rgba(255, 178, 63, 0.5);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(255, 140, 50, 0.08);
 }
 .pj h3 {
   font-size: 19px;
@@ -813,6 +835,8 @@ a {
     background: rgba(8, 9, 15, 0.55);
   }
   .win {
+    right: 0;
+    top: 0;
     width: 100%;
     max-height: none;
     height: 100%;
@@ -823,6 +847,10 @@ a {
   .win::before,
   .win::after {
     border-radius: 0;
+  }
+  .win,
+  .game[data-win="true"] .win {
+    transform: none;
   }
   .win h2 {
     font-size: 30px;
@@ -836,10 +864,8 @@ a {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
+    animation-duration: 0.2s !important;
+    transition-duration: 0.2s !important;
   }
 }
 

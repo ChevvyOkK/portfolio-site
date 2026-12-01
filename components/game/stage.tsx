@@ -9,19 +9,14 @@ import type { Locale } from "@/lib/i18n";
 // three.js is only fetched when the scene is actually going to run.
 const SceneCanvas = dynamic(() => import("@/components/game/scene-canvas"), { ssr: false });
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-
-function subscribe(onChange: () => void) {
-  const query = window.matchMedia(REDUCED_MOTION);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
+// The scene is the site, so reduced motion only calms it (see world.ts); the still
+// frame is kept for browsers without WebGL and for an explicit ?static.
+function subscribe() {
+  return () => {};
 }
 
 function wantsStatic(): boolean {
-  return (
-    new URLSearchParams(window.location.search).has("static") ||
-    window.matchMedia(REDUCED_MOTION).matches
-  );
+  return new URLSearchParams(window.location.search).has("static");
 }
 
 /** "pending" during prerender: the server cannot know, so it draws neither. */
