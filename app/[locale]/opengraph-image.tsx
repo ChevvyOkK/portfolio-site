@@ -8,7 +8,6 @@ export const alt = "Pavel Dounar — Backend Developer (Node.js, TypeScript)";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Without this the image would be rendered on demand instead of at build time. */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
@@ -33,22 +32,21 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "72px 80px",
-        background: "linear-gradient(135deg, #07090d 0%, #0e141e 60%, #111b24 100%)",
-        color: "#f2f0e9",
-        borderLeft: "14px solid #ffb224",
+        background: "#f3efe6",
+        color: "#111317",
+        borderTop: "14px solid #e84828",
         fontFamily: "JetBrainsMono",
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ display: "flex", fontSize: 28, color: "#3be8c6" }}>&gt; {hero.eyebrow}</div>
+        <div style={{ display: "flex", fontSize: 24, color: "#565d6a" }}>{hero.eyebrow}</div>
         <div
           style={{
             display: "flex",
-            fontSize: 22,
-            color: "#ffb224",
-            border: "2px solid rgba(255, 178, 36, 0.45)",
+            fontSize: 20,
+            color: "#ffffff",
+            background: "#111317",
             padding: "8px 18px",
-            borderRadius: 8,
           }}
         >
           483 CI TESTS
@@ -56,15 +54,15 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
       </div>
 
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", fontSize: 82, fontWeight: 700, lineHeight: 1.05 }}>
+        <div style={{ display: "flex", fontSize: 84, fontWeight: 700, lineHeight: 1.02 }}>
           {hero.name}
         </div>
-        <div style={{ display: "flex", marginTop: 22, fontSize: 32, color: "#ffb224" }}>
+        <div style={{ display: "flex", marginTop: 22, fontSize: 30, color: "#e84828" }}>
           {meta.ogTagline}
         </div>
       </div>
 
-      <div style={{ display: "flex", fontSize: 24, color: "#94a3b8" }}>
+      <div style={{ display: "flex", fontSize: 22, color: "#565d6a" }}>
         chevvvkk.vercel.app · github.com/ChevvyOkK
       </div>
     </div>,

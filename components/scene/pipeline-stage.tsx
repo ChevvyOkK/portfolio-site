@@ -1,10 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { motion, useScroll } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { PipelineDiagram } from "@/components/scene/pipeline-diagram";
-import { Reveal } from "@/components/motion/reveal";
 import { useLocaleContext } from "@/components/i18n/locale-provider";
 import { cn } from "@/lib/cn";
 import { CONTACT_EMAIL, GITHUB_URL, TELEGRAM_URL } from "@/lib/contact";
@@ -24,20 +23,31 @@ function detectMode(): Mode {
   return "3d";
 }
 
+const TICKER_ITEMS = [
+  "SELECT ... FOR UPDATE",
+  "RABBITMQ DEAD-LETTER",
+  "NESTJS RBAC",
+  "MARIADB 11.4",
+  "RAGE MP SERVER",
+  "OXMYSQL ADAPTER",
+  "VUE 3 CEF",
+  "483 CI TESTS",
+];
+
 export function PipelineStage() {
-  const { content } = useLocaleContext();
+  const { locale, content } = useLocaleContext();
   const { hero, chapters, ui } = content;
+  const reduce = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>("pending");
   const [canvasReady, setCanvasReady] = useState(false);
   const [lite, setLite] = useState(false);
   const [inView, setInView] = useState(true);
   const [visible, setVisible] = useState(true);
-  const { scrollYProgress } = useScroll({ target: rootRef, offset: ["start start", "end end"] });
+  const [activeIndex, setActiveIndex] = useState<number>(-1);
 
   useEffect(() => {
     const detected = detectMode();
-    // Capability checks need the browser, so they can only run after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMode(detected);
     setLite(window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
@@ -46,14 +56,13 @@ export function PipelineStage() {
     const onChange = () => setMode(detectMode());
     mq.addEventListener("change", onChange);
 
-    // Defer WebGL initialization slightly so initial Hero text paints first (mobile LCP).
     let idleId: number | undefined;
     let timerId: ReturnType<typeof setTimeout> | undefined;
     if (detected === "3d") {
       if ("requestIdleCallback" in window) {
-        idleId = window.requestIdleCallback(() => setCanvasReady(true), { timeout: 300 });
+        idleId = window.requestIdleCallback(() => setCanvasReady(true), { timeout: 250 });
       } else {
-        timerId = setTimeout(() => setCanvasReady(true), 120);
+        timerId = setTimeout(() => setCanvasReady(true), 100);
       }
     }
 
@@ -80,152 +89,191 @@ export function PipelineStage() {
   }, []);
 
   const is3d = mode === "3d";
+  const activeChapter = activeIndex >= 0 ? chapters[activeIndex] : null;
+  const overviewLabel = locale === "ru" ? "Обзор 3D" : "3D Overview";
 
   return (
-    <div ref={rootRef} id="top" data-mode={mode} className="relative">
-      {/* Sticky 3D backdrop */}
+    <>
       <div
-        className={cn(
-          "sticky top-0 -mb-[100svh] h-svh overflow-hidden motion-reduce:hidden",
-          mode === "static" && "hidden",
-        )}
-        role="img"
-        aria-label={ui.sceneLabel}
+        ref={rootRef}
+        id="top"
+        data-mode={mode}
+        className="relative overflow-hidden bg-[#0b0d13] text-[#f6f4ee]"
       >
-        {is3d && canvasReady && (
-          <PipelineCanvas progress={scrollYProgress} lite={lite} running={inView && visible} />
-        )}
-        <div className="from-ink via-ink/60 pointer-events-none absolute inset-0 bg-gradient-to-r to-transparent md:via-ink/25" />
-        <div className="from-ink pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t to-transparent" />
-      </div>
+        {/* Full-viewport 3D RP Command Kiosk World */}
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-0 z-0 motion-reduce:hidden",
+            mode === "static" && "hidden",
+          )}
+          role="img"
+          aria-label={ui.sceneLabel}
+        >
+          {is3d && canvasReady && (
+            <PipelineCanvas activeIndex={activeIndex} lite={lite} running={inView && visible} />
+          )}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b0d13] via-[#0b0d13]/75 to-transparent lg:via-[#0b0d13]/45" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0b0d13] to-transparent" />
+        </div>
 
-      <div className="relative z-10">
         <section
           aria-labelledby="hero-title"
-          className="mx-auto flex min-h-svh max-w-6xl flex-col justify-center px-4 pt-24 pb-16 sm:px-6"
+          className="relative z-10 mx-auto flex min-h-[calc(100svh-2.5rem)] max-w-6xl flex-col justify-between px-4 pt-24 pb-10 sm:px-6"
         >
-          <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-teal/30 bg-panel/80 px-3.5 py-1.5 backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="bg-teal absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 motion-reduce:hidden" />
-              <span className="bg-teal relative inline-flex h-2 w-2 rounded-full" />
-            </span>
-            <span className="text-teal font-mono text-xs tracking-wide">{ui.statusBadge}</span>
-          </div>
-
-          <p className="text-amber mt-6 font-mono text-xs tracking-[0.22em] uppercase">
-            {hero.eyebrow}
-          </p>
-
-          <h1
-            id="hero-title"
-            className="font-display mt-3 max-w-4xl bg-gradient-to-br from-[#f8f7f2] via-[#e2e8f0] to-[#ffb224] bg-clip-text text-5xl leading-[0.95] font-bold tracking-tight text-balance text-transparent sm:text-7xl lg:text-8xl"
-          >
-            {hero.name}
-          </h1>
-
-          <p className="text-amber mt-5 font-mono text-lg font-medium sm:text-xl">{hero.role}</p>
-          <p className="mt-5 max-w-2xl text-lg text-pretty text-slate-200 sm:text-xl">
-            {hero.line}
-          </p>
-          <p className="text-muted mt-3 max-w-2xl text-base">{hero.sub}</p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href={hero.cvUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-amber text-ink hover:bg-fg inline-flex min-h-11 items-center gap-2 rounded-lg px-5 font-mono text-sm font-semibold shadow-lg shadow-amber/20 transition-all hover:-translate-y-0.5"
+          <div className="my-auto max-w-2xl py-6">
+            <p className="font-mono text-xs tracking-[0.2em] text-[#94a3b8] uppercase">
+              {hero.eyebrow}
+            </p>
+            <h1
+              id="hero-title"
+              className="font-display mt-3 text-5xl leading-[0.94] font-bold tracking-tight text-balance text-white sm:text-7xl lg:text-[5.25rem]"
             >
-              {hero.cta.cv} ↓
-            </a>
-            <a
-              href={GITHUB_URL}
-              className="border-line bg-panel/80 hover:border-amber hover:text-amber inline-flex min-h-11 items-center rounded-lg border px-5 font-mono text-sm font-semibold backdrop-blur-md transition-all hover:-translate-y-0.5"
-            >
-              {hero.cta.github} ↗
-            </a>
-            <a
-              href={TELEGRAM_URL}
-              className="border-line bg-panel/80 hover:border-teal hover:text-teal inline-flex min-h-11 items-center rounded-lg border px-5 font-mono text-sm font-semibold backdrop-blur-md transition-all hover:-translate-y-0.5"
-            >
-              {hero.cta.telegram} ↗
-            </a>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="border-line bg-panel/80 hover:border-amber hover:text-amber inline-flex min-h-11 items-center rounded-lg border px-5 font-mono text-sm font-semibold backdrop-blur-md transition-all hover:-translate-y-0.5"
-            >
-              {hero.cta.email}
-            </a>
-          </div>
+              {hero.name}
+            </h1>
+            <p className="text-accent mt-4 font-mono text-base font-semibold sm:text-lg">
+              {hero.role}
+            </p>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-pretty text-slate-200 sm:text-lg">
+              {hero.line}
+            </p>
+            <p className="mt-2 max-w-xl text-sm text-slate-400">{hero.sub}</p>
 
-          <dl className="mt-10 grid max-w-3xl gap-3 sm:grid-cols-3">
-            {hero.facts.map((fact) => (
-              <div
-                key={fact.label}
-                className="border-line/80 bg-panel/75 rounded-xl border p-4 backdrop-blur-md transition-colors hover:border-amber/40"
+            <div className="mt-7 flex flex-wrap gap-2.5">
+              <a
+                href={hero.cvUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-accent inline-flex min-h-11 items-center px-5 font-mono text-sm font-semibold text-white transition hover:brightness-110"
               >
-                <dt className="text-amber font-mono text-2xl font-bold sm:text-3xl">
-                  {fact.value}
-                </dt>
-                <dd className="text-muted mt-1 text-xs sm:text-sm">{fact.label}</dd>
-              </div>
-            ))}
-          </dl>
+                {hero.cta.cv} ↓
+              </a>
+              <a
+                href={GITHUB_URL}
+                className="inline-flex min-h-11 items-center border border-white/25 bg-black/35 px-4 font-mono text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-white"
+              >
+                {hero.cta.github} ↗
+              </a>
+              <a
+                href={TELEGRAM_URL}
+                className="inline-flex min-h-11 items-center border border-white/25 bg-black/35 px-4 font-mono text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-[#3be8c6] hover:text-[#3be8c6]"
+              >
+                {hero.cta.telegram} ↗
+              </a>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="inline-flex min-h-11 items-center border border-white/25 bg-black/35 px-4 font-mono text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-white"
+              >
+                {hero.cta.email}
+              </a>
+            </div>
 
-          <motion.p
-            initial={{ opacity: 0.6 }}
-            animate={{ opacity: [0.5, 1, 0.5] }}
-            transition={{ duration: 2.6, repeat: Infinity }}
-            className="text-muted mt-10 hidden font-mono text-xs motion-safe:block"
-          >
-            ↓ {ui.scrollHint}
-          </motion.p>
+            <dl className="mt-8 grid max-w-xl grid-cols-3 divide-x divide-white/15 border-y border-white/15 bg-black/30 backdrop-blur-sm">
+              {hero.facts.map((fact) => (
+                <div key={fact.label} className="px-3 py-3 sm:px-4">
+                  <dt className="font-display text-2xl font-bold text-white sm:text-3xl">
+                    {fact.value}
+                  </dt>
+                  <dd className="mt-0.5 text-[11px] leading-snug text-slate-400 sm:text-xs">
+                    {fact.label}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {/* Interactive 3D World Camera Bar + Floating Node Inspector */}
+          <div className="space-y-4">
+            <AnimatePresence mode="wait" initial={false}>
+              {activeChapter && (
+                <motion.div
+                  key={activeChapter.id}
+                  initial={reduce ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduce ? undefined : { opacity: 0, y: -4 }}
+                  className="max-w-lg border border-white/15 bg-[#121620]/90 p-4 backdrop-blur-md"
+                >
+                  <p className="font-mono text-xs font-semibold text-[#3be8c6]">
+                    {activeChapter.node} · {activeChapter.tag}
+                  </p>
+                  <p className="font-display mt-1 text-lg font-bold text-white">
+                    {activeChapter.title}
+                  </p>
+                  <p className="mt-1.5 text-sm text-slate-300">{activeChapter.text}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveIndex(-1)}
+                className={cn(
+                  "min-h-9 border px-3 font-mono text-xs transition-colors",
+                  activeIndex === -1
+                    ? "border-accent bg-accent font-semibold text-white"
+                    : "border-white/20 bg-black/50 text-slate-300 hover:border-white",
+                )}
+              >
+                {overviewLabel}
+              </button>
+              {chapters.map((chapter, i) => (
+                <button
+                  key={chapter.id}
+                  type="button"
+                  onClick={() => setActiveIndex(i)}
+                  className={cn(
+                    "min-h-9 border px-3 font-mono text-xs transition-colors",
+                    activeIndex === i
+                      ? "border-[#3be8c6] bg-[#3be8c6] font-semibold text-[#0b0d13]"
+                      : "border-white/20 bg-black/50 text-slate-300 hover:border-white",
+                  )}
+                >
+                  0{i + 1} · {chapter.node}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <PipelineDiagram
             label={ui.sceneLabel}
             className={cn(
-              "mt-10 w-full max-w-lg",
+              "mt-8 w-full max-w-lg",
               mode === "static" ? "block" : "hidden motion-reduce:block",
             )}
           />
         </section>
 
-        <div className="pb-12">
-          {chapters.map((chapter, i) => (
-            <section
-              key={chapter.id}
-              aria-labelledby={`chapter-${chapter.id}`}
-              className={cn(
-                "mx-auto flex max-w-6xl items-center px-4 py-10 sm:px-6",
-                is3d ? "min-h-[82svh]" : "min-h-0",
-                "motion-reduce:min-h-0",
-                i % 2 === 1 && "md:justify-end",
-              )}
-            >
-              <Reveal className="border-line/90 bg-panel/85 w-full max-w-md rounded-2xl border p-6 shadow-2xl shadow-black/50 backdrop-blur-xl">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-teal font-mono text-xs font-semibold">
-                    0{i + 1} / {chapter.node}
-                  </p>
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber" />
-                </div>
-                <h2
-                  id={`chapter-${chapter.id}`}
-                  className="font-display mt-3 text-xl font-bold text-balance sm:text-2xl"
-                >
+        {/* Architecture Strip (always accessible in DOM, including reduced-motion) */}
+        <div className="relative z-10 border-t border-white/10 bg-[#0e1118]/95">
+          <div className="mx-auto grid max-w-6xl divide-y divide-white/10 px-4 sm:grid-cols-2 sm:divide-x sm:divide-y-0 sm:px-6 lg:grid-cols-4">
+            {chapters.map((chapter, i) => (
+              <div key={chapter.id} className="p-4 sm:p-5">
+                <p className="font-mono text-[11px] font-semibold text-[#3be8c6]">
+                  0{i + 1} / {chapter.node}
+                </p>
+                <h2 className="font-display mt-1.5 text-base font-bold text-white">
                   {chapter.title}
                 </h2>
-                <p className="text-muted mt-3 text-sm leading-relaxed sm:text-base">
-                  {chapter.text}
-                </p>
-                <p className="text-amber mt-4 inline-block rounded border border-amber/30 bg-amber/10 px-2.5 py-1 font-mono text-xs">
-                  {chapter.tag}
-                </p>
-              </Reveal>
-            </section>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{chapter.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Kinetic specification ticker */}
+      <div className="bg-ink text-paper border-ink overflow-hidden border-y py-3">
+        <div className="marquee-track font-mono text-xs tracking-widest uppercase">
+          {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
+            <span key={`${item}-${idx}`} className="flex items-center gap-6 px-6 whitespace-nowrap">
+              <span>{item}</span>
+              <span aria-hidden className="text-accent">
+                /
+              </span>
+            </span>
           ))}
         </div>
       </div>
-    </div>
+    </>
   );
 }

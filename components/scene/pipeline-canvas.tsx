@@ -1,250 +1,241 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Grid, Line } from "@react-three/drei";
-import type { MotionValue } from "framer-motion";
+import { Line } from "@react-three/drei";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
 /**
- * Procedural 3D architecture topology: a spinning central server core surrounded by four
- * holographic subsystem nodes (Game Server, RabbitMQ, Discord/Ops, MariaDB) connected by
- * luminous spline conduits with animated packets and an ambient particle field.
+ * Interactive 3D RP-Server Command Kiosk diorama:
+ * - Overview (-1): three-quarter view of the whole illuminated dev desk & server booth
+ * - 0 (Game Server): dual CEF monitors + command desk
+ * - 1 (RabbitMQ): elevated cable conduit & glowing message lanterns
+ * - 2 (Discord + Web Ops): relay antenna dish & comms beacon
+ * - 3 (MariaDB): 3-tier server rack + vault lock cube
  */
 
+const CORAL = "#ff4d2e";
+const MINT = "#3be8c6";
 const AMBER = "#ffb224";
-const TEAL = "#3be8c6";
-const DIM = "#3b4856";
-const BG = "#07090d";
+const STAGE_BG = "#0b0d13";
 
-type NodeDef = { pos: THREE.Vector3; color: string; height: number };
+type CameraTarget = { pos: THREE.Vector3; look: THREE.Vector3 };
 
-const NODES: NodeDef[] = [
-  { pos: new THREE.Vector3(-5.8, 0, 0.5), color: AMBER, height: 2.3 }, // Game Server
-  { pos: new THREE.Vector3(-0.6, 0, -4.6), color: AMBER, height: 1.9 }, // RabbitMQ
-  { pos: new THREE.Vector3(5.6, 0, -0.8), color: TEAL, height: 2.1 }, // Discord + Web Ops
-  { pos: new THREE.Vector3(-1.8, 0, 5.4), color: TEAL, height: 2.5 }, // MariaDB
+const CAMERA_PRESETS: Record<number, CameraTarget> = {
+  [-1]: { pos: new THREE.Vector3(7.4, 5.3, 10.8), look: new THREE.Vector3(-2.4, 1.1, 0.0) },
+  0: { pos: new THREE.Vector3(1.8, 3.0, 5.2), look: new THREE.Vector3(-2.1, 1.5, 0.8) },
+  1: { pos: new THREE.Vector3(3.4, 4.4, 4.2), look: new THREE.Vector3(0.0, 2.5, -0.4) },
+  2: { pos: new THREE.Vector3(5.6, 3.6, 4.0), look: new THREE.Vector3(2.3, 1.9, -0.6) },
+  3: { pos: new THREE.Vector3(1.4, 3.4, 4.8), look: new THREE.Vector3(0.2, 1.7, -1.5) },
+};
+
+const CABLE_CURVES = [
+  new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-2.0, 0.9, 0.9),
+    new THREE.Vector3(-1.2, 0.25, 0.1),
+    new THREE.Vector3(-0.3, 0.25, -0.8),
+    new THREE.Vector3(0.1, 1.0, -1.4),
+  ]),
+  new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.4, 2.2, -1.4),
+    new THREE.Vector3(1.3, 3.0, -1.0),
+    new THREE.Vector3(2.2, 2.1, -0.6),
+  ]),
+  new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-2.1, 2.1, 0.5),
+    new THREE.Vector3(0.0, 3.3, 0.0),
+    new THREE.Vector3(2.2, 2.2, -0.5),
+  ]),
 ];
 
-const EDGES: [number, number][] = [
-  [0, 1],
-  [1, 2],
-  [0, 3],
-  [2, 3],
-];
+function KioskStructure({ activeIndex }: { activeIndex: number }) {
+  const dishRef = useRef<THREE.Mesh>(null);
+  const vaultRef = useRef<THREE.Mesh>(null);
+  const elapsed = useRef(0);
 
-const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-
-const CAMERA_PATH = new THREE.CatmullRomCurve3(
-  [
-    v(3.4, 7.2, 15.2),
-    v(-8.4, 3.8, 5.2),
-    v(2.4, 4.1, 0.8),
-    v(9.2, 3.7, 4.8),
-    v(2.2, 3.9, 10.6),
-    v(0.4, 10.5, 16.5),
-  ],
-  false,
-  "catmullrom",
-  0.5,
-);
-
-const LOOK_PATH = new THREE.CatmullRomCurve3(
-  [
-    v(-0.5, 0.8, 0),
-    v(-5.8, 1.4, 0.5),
-    v(-0.6, 1.2, -4.6),
-    v(5.6, 1.3, -0.8),
-    v(-1.8, 1.4, 5.4),
-    v(0, 0.8, 0),
-  ],
-  false,
-  "catmullrom",
-  0.5,
-);
-
-function activeNode(p: number): number {
-  if (p < 0.16) return -1;
-  return Math.min(3, Math.floor((p - 0.16) / 0.21));
-}
-
-function CentralCore({ lite }: { lite: boolean }) {
-  const outer = useRef<THREE.Mesh>(null);
-  const ringA = useRef<THREE.Mesh>(null);
-  const ringB = useRef<THREE.Mesh>(null);
-
-  useFrame(({ clock }, dt) => {
-    const t = clock.elapsedTime;
-    if (outer.current) {
-      outer.current.rotation.y += dt * 0.35;
-      outer.current.rotation.x = Math.sin(t * 0.4) * 0.25;
+  useFrame((_, dt) => {
+    elapsed.current += dt;
+    if (dishRef.current) {
+      dishRef.current.rotation.y += dt * (activeIndex === 2 ? 1.5 : 0.45);
     }
-    if (ringA.current) {
-      ringA.current.rotation.z += dt * 0.5;
-    }
-    if (ringB.current) {
-      ringB.current.rotation.x -= dt * 0.4;
+    if (vaultRef.current) {
+      vaultRef.current.rotation.y += dt * (activeIndex === 3 ? 1.3 : 0.4);
+      vaultRef.current.position.y = 2.65 + Math.sin(elapsed.current * 2.2) * 0.08;
     }
   });
 
   return (
-    <group position={[0, 1.8, 0]}>
-      <mesh ref={outer}>
-        <icosahedronGeometry args={[1.05, lite ? 0 : 1]} />
-        <meshBasicMaterial color={AMBER} wireframe transparent opacity={0.28} toneMapped={false} />
+    <group>
+      {/* Asphalt stage disc & raised kiosk deck */}
+      <mesh position={[0, -0.08, 0]} receiveShadow>
+        <cylinderGeometry args={[6.4, 6.6, 0.16, 48]} />
+        <meshStandardMaterial color="#121620" roughness={0.9} metalness={0.1} />
       </mesh>
-      <mesh>
-        <octahedronGeometry args={[0.42, 0]} />
-        <meshBasicMaterial color={TEAL} transparent opacity={0.85} toneMapped={false} />
+      <mesh position={[0, 0.1, -0.2]}>
+        <boxGeometry args={[6.6, 0.2, 4.4]} />
+        <meshStandardMaterial color="#191e2b" roughness={0.7} metalness={0.2} />
       </mesh>
-      <mesh ref={ringA} rotation={[Math.PI / 2.6, 0.2, 0]}>
-        <torusGeometry args={[1.65, 0.02, 8, lite ? 36 : 64]} />
-        <meshBasicMaterial color={AMBER} transparent opacity={0.45} toneMapped={false} />
+
+      {/* Four canopy posts + overhead illuminated roof frame */}
+      {[
+        [-3.0, 1.9, -2.1],
+        [3.0, 1.9, -2.1],
+        [-3.0, 1.9, 1.7],
+        [3.0, 1.9, 1.7],
+      ].map(([x, y, z], i) => (
+        <mesh key={i} position={[x!, y!, z!]}>
+          <boxGeometry args={[0.14, 3.4, 0.14]} />
+          <meshStandardMaterial color="#272e3f" metalness={0.5} roughness={0.4} />
+        </mesh>
+      ))}
+      <mesh position={[0, 3.65, -0.2]}>
+        <boxGeometry args={[6.5, 0.18, 4.3]} />
+        <meshStandardMaterial color="#151923" metalness={0.35} roughness={0.6} />
       </mesh>
-      <mesh ref={ringB} rotation={[0.4, Math.PI / 3, 0]}>
-        <torusGeometry args={[2.1, 0.015, 8, lite ? 36 : 64]} />
-        <meshBasicMaterial color={TEAL} transparent opacity={0.35} toneMapped={false} />
+      {/* Glowing canopy trim */}
+      <mesh position={[0, 3.54, 1.92]}>
+        <boxGeometry args={[6.3, 0.06, 0.06]} />
+        <meshBasicMaterial color={CORAL} toneMapped={false} />
       </mesh>
+      <mesh position={[0, 3.54, -2.32]}>
+        <boxGeometry args={[6.3, 0.06, 0.06]} />
+        <meshBasicMaterial color={MINT} toneMapped={false} />
+      </mesh>
+
+      {/* Node 0: Game Server Command Desk + Dual Monitors (left) */}
+      <group position={[-2.0, 0.2, 0.7]}>
+        <mesh position={[0, 0.55, 0]}>
+          <boxGeometry args={[2.1, 0.12, 1.15]} />
+          <meshStandardMaterial color="#2c3345" roughness={0.6} />
+        </mesh>
+        {[-0.85, 0.85].map((lx, i) => (
+          <mesh key={i} position={[lx, 0.25, 0]}>
+            <boxGeometry args={[0.1, 0.5, 0.9]} />
+            <meshStandardMaterial color="#1d222e" />
+          </mesh>
+        ))}
+        {/* Left & Right Angled Monitors */}
+        <group position={[-0.45, 1.05, -0.15]} rotation={[0, 0.2, 0]}>
+          <mesh>
+            <boxGeometry args={[0.92, 0.58, 0.06]} />
+            <meshStandardMaterial color="#0d1017" />
+          </mesh>
+          <mesh position={[0, 0, 0.035]}>
+            <planeGeometry args={[0.82, 0.48]} />
+            <meshBasicMaterial color={activeIndex === 0 ? AMBER : "#274754"} toneMapped={false} />
+          </mesh>
+        </group>
+        <group position={[0.5, 1.05, -0.15]} rotation={[0, -0.22, 0]}>
+          <mesh>
+            <boxGeometry args={[0.92, 0.58, 0.06]} />
+            <meshStandardMaterial color="#0d1017" />
+          </mesh>
+          <mesh position={[0, 0, 0.035]}>
+            <planeGeometry args={[0.82, 0.48]} />
+            <meshBasicMaterial color={activeIndex === 0 ? CORAL : MINT} toneMapped={false} />
+          </mesh>
+        </group>
+        {/* Keyboard */}
+        <mesh position={[0, 0.63, 0.25]}>
+          <boxGeometry args={[0.75, 0.04, 0.24]} />
+          <meshStandardMaterial color="#3c4459" />
+        </mesh>
+      </group>
+
+      {/* Node 3: MariaDB + Redis Server Rack + Floating Vault Cube (center-back) */}
+      <group position={[0.2, 0.2, -1.5]}>
+        <mesh position={[0, 1.05, 0]}>
+          <boxGeometry args={[1.4, 2.1, 1.1]} />
+          <meshStandardMaterial color="#161a24" metalness={0.4} roughness={0.5} />
+        </mesh>
+        {[0.45, 0.95, 1.45, 1.85].map((y, idx) => (
+          <group key={y} position={[0, y, 0.56]}>
+            <mesh>
+              <boxGeometry args={[1.15, 0.24, 0.04]} />
+              <meshStandardMaterial color="#232938" />
+            </mesh>
+            <mesh position={[-0.42, 0, 0.03]}>
+              <boxGeometry args={[0.18, 0.06, 0.02]} />
+              <meshBasicMaterial
+                color={activeIndex === 3 || idx % 2 === 0 ? MINT : CORAL}
+                toneMapped={false}
+              />
+            </mesh>
+          </group>
+        ))}
+        {/* Rotating Vault Lock Cube */}
+        <mesh ref={vaultRef} position={[0, 2.65, 0]}>
+          <octahedronGeometry args={[0.36, 0]} />
+          <meshBasicMaterial
+            color={activeIndex === 3 ? MINT : AMBER}
+            wireframe
+            toneMapped={false}
+          />
+        </mesh>
+      </group>
+
+      {/* Node 2: Discord + Web Ops Relay Tower (right) */}
+      <group position={[2.2, 0.2, -0.5]}>
+        <mesh position={[0, 0.75, 0]}>
+          <cylinderGeometry args={[0.42, 0.55, 1.5, 8]} />
+          <meshStandardMaterial color="#202636" metalness={0.4} roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 1.85, 0]}>
+          <cylinderGeometry args={[0.06, 0.1, 0.9, 8]} />
+          <meshStandardMaterial color="#475569" metalness={0.7} />
+        </mesh>
+        <mesh ref={dishRef} position={[0, 2.35, 0]} rotation={[0.4, 0, 0]}>
+          <torusGeometry args={[0.46, 0.04, 8, 24]} />
+          <meshBasicMaterial color={activeIndex === 2 ? MINT : CORAL} toneMapped={false} />
+        </mesh>
+      </group>
+
+      {/* Hanging Signal Lanterns (RabbitMQ / Node 1) */}
+      {[-0.8, 0.1, 1.0].map((lx, i) => (
+        <group key={lx} position={[lx, 3.05, 0.4 - i * 0.3]}>
+          <mesh position={[0, 0.25, 0]}>
+            <cylinderGeometry args={[0.015, 0.015, 0.5, 6]} />
+            <meshBasicMaterial color="#475569" />
+          </mesh>
+          <mesh>
+            <boxGeometry args={[0.24, 0.34, 0.24]} />
+            <meshBasicMaterial
+              color={activeIndex === 1 ? AMBER : i === 1 ? MINT : CORAL}
+              toneMapped={false}
+            />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }
 
-function DataParticles({ lite }: { lite: boolean }) {
-  const ref = useRef<THREE.Points>(null);
-  const count = lite ? 80 : 200;
-
-  const positions = useMemo(() => {
-    const arr = new Float32Array(count * 3);
-    let seed = 1337;
-    const rand = () => {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    };
-    for (let i = 0; i < count; i++) {
-      arr[i * 3] = (rand() - 0.5) * 30;
-      arr[i * 3 + 1] = 0.5 + rand() * 8.5;
-      arr[i * 3 + 2] = (rand() - 0.5) * 30;
-    }
-    return arr;
-  }, [count]);
-
-  useFrame(({ clock }) => {
-    if (ref.current) {
-      ref.current.rotation.y = clock.elapsedTime * 0.025;
-    }
-  });
-
-  return (
-    <points ref={ref}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-      </bufferGeometry>
-      <pointsMaterial size={0.08} color="#94a3b8" transparent opacity={0.55} sizeAttenuation />
-    </points>
-  );
-}
-
-function SubsystemNode({
-  def,
-  index,
-  activeRef,
-  lite,
-}: {
-  def: NodeDef;
-  index: number;
-  activeRef: React.RefObject<number>;
-  lite: boolean;
-}) {
-  const halo = useRef<THREE.Mesh>(null);
-  const beacon = useRef<THREE.Mesh>(null);
-  const lines = useRef<THREE.LineBasicMaterial>(null);
-  const glow = useRef<THREE.MeshBasicMaterial>(null);
-
-  const geo = useMemo(() => new THREE.CylinderGeometry(0.95, 1.15, def.height, 6), [def.height]);
-  const edges = useMemo(() => new THREE.EdgesGeometry(geo), [geo]);
-  const color = useMemo(() => new THREE.Color(def.color), [def.color]);
-  const dim = useMemo(() => new THREE.Color(DIM), []);
-
-  useFrame(({ clock }, dt) => {
-    const on = activeRef.current === index;
-    const t = clock.elapsedTime;
-    if (lines.current) lines.current.color.lerp(on ? color : dim, 1 - Math.exp(-dt * 6));
-    if (glow.current) {
-      glow.current.opacity += ((on ? 0.95 : 0.22) - glow.current.opacity) * (1 - Math.exp(-dt * 6));
-    }
-    if (halo.current) {
-      halo.current.rotation.z += dt * (on ? 1.4 : 0.35);
-      const scale = on ? 1.15 + Math.sin(t * 4) * 0.06 : 1;
-      halo.current.scale.setScalar(scale);
-    }
-    if (beacon.current) {
-      beacon.current.position.y = def.height + 0.55 + Math.sin(t * 2.2 + index) * 0.14;
-      beacon.current.rotation.y += dt * 1.1;
-    }
-  });
-
-  return (
-    <group position={def.pos}>
-      <mesh geometry={geo} position={[0, def.height / 2, 0]}>
-        <meshStandardMaterial color="#131c26" roughness={0.55} metalness={0.3} />
-      </mesh>
-      <lineSegments geometry={edges} position={[0, def.height / 2, 0]}>
-        <lineBasicMaterial ref={lines} color={DIM} />
-      </lineSegments>
-      <mesh ref={halo} position={[0, 0.08, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[1.55, 0.025, 8, lite ? 24 : 48]} />
-        <meshBasicMaterial
-          ref={glow}
-          color={def.color}
-          transparent
-          opacity={0.22}
-          toneMapped={false}
-        />
-      </mesh>
-      <mesh ref={beacon} position={[0, def.height + 0.55, 0]}>
-        <octahedronGeometry args={[0.26, 0]} />
-        <meshBasicMaterial color={def.color} wireframe toneMapped={false} />
-      </mesh>
-    </group>
-  );
-}
-
-function Packets({ activeRef, lite }: { activeRef: React.RefObject<number>; lite: boolean }) {
+function CablePackets({ lite, activeIndex }: { lite: boolean; activeIndex: number }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
-  const per = lite ? 5 : 10;
-
-  const curves = useMemo(
-    () =>
-      EDGES.map(([a, b]) => {
-        const from = NODES[a]!.pos.clone().setY(NODES[a]!.height + 0.45);
-        const to = NODES[b]!.pos.clone().setY(NODES[b]!.height + 0.45);
-        const mid = from.clone().lerp(to, 0.5).setY(4.4);
-        return new THREE.QuadraticBezierCurve3(from, mid, to);
-      }),
-    [],
-  );
-
+  const per = lite ? 4 : 7;
+  const elapsed = useRef(0);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const point = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame(({ clock }) => {
+  const cableGeos = useMemo(
+    () => CABLE_CURVES.map((curve) => new THREE.TubeGeometry(curve, 24, 0.032, 6, false)),
+    [],
+  );
+
+  useFrame((_, dt) => {
+    elapsed.current += dt;
     const m = mesh.current;
     if (!m) return;
-    const t = clock.elapsedTime;
-    const active = activeRef.current;
-    curves.forEach((curve, e) => {
-      const [a, b] = EDGES[e]!;
-      const hot = active === a || active === b;
-      const speed = hot ? 0.34 : 0.12;
+    const t = elapsed.current;
+    const speed = activeIndex === 1 ? 0.42 : 0.2;
+    CABLE_CURVES.forEach((curve, e) => {
       for (let i = 0; i < per; i++) {
         const idx = e * per + i;
-        const back = i % 3 === 2;
         let u = (i / per + t * speed) % 1;
-        if (back) u = 1 - u;
+        if (i % 2 === 1) u = 1 - u;
         curve.getPoint(u, point);
         dummy.position.copy(point);
-        dummy.scale.setScalar(hot ? 1.45 : 0.85);
-        dummy.rotation.set(t * 2 + i, t * 1.5, 0);
+        dummy.scale.setScalar(activeIndex === 1 ? 1.35 : 0.95);
         dummy.updateMatrix();
         m.setMatrixAt(idx, dummy.matrix);
       }
@@ -252,17 +243,22 @@ function Packets({ activeRef, lite }: { activeRef: React.RefObject<number>; lite
     m.instanceMatrix.needsUpdate = true;
   });
 
-  const count = EDGES.length * per;
+  const count = CABLE_CURVES.length * per;
 
   return (
     <>
+      {cableGeos.map((geo, i) => (
+        <mesh key={i} geometry={geo}>
+          <meshStandardMaterial color={i === 1 ? "#1e3a3a" : "#3a2220"} roughness={0.6} />
+        </mesh>
+      ))}
       <instancedMesh
         ref={(inst) => {
           mesh.current = inst;
           if (!inst) return;
           const c = new THREE.Color();
           for (let i = 0; i < count; i++) {
-            c.set((i % per) % 3 === 2 ? TEAL : AMBER);
+            c.set(i % 2 === 0 ? CORAL : MINT);
             inst.setColorAt(i, c);
           }
           if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
@@ -270,95 +266,49 @@ function Packets({ activeRef, lite }: { activeRef: React.RefObject<number>; lite
         args={[undefined, undefined, count]}
         frustumCulled={false}
       >
-        <octahedronGeometry args={[0.14, 0]} />
+        <sphereGeometry args={[0.075, 8, 8]} />
         <meshBasicMaterial toneMapped={false} />
       </instancedMesh>
-      {curves.map((curve, i) => (
-        <Line
-          key={i}
-          points={curve.getPoints(26)}
-          color={i % 2 === 0 ? AMBER : TEAL}
-          lineWidth={1}
-          transparent
-          opacity={0.28}
-        />
-      ))}
+      <Line
+        points={[
+          [-4.2, 0.02, 2.8],
+          [4.2, 0.02, 2.8],
+        ]}
+        color="#232938"
+        lineWidth={1}
+      />
     </>
   );
 }
 
-function CameraRig({
-  progress,
-  activeRef,
-  lite,
-}: {
-  progress: MotionValue<number>;
-  activeRef: React.RefObject<number>;
-  lite: boolean;
-}) {
-  const smooth = useRef(0);
-  const look = useMemo(() => new THREE.Vector3(), []);
-  const pos = useMemo(() => new THREE.Vector3(), []);
+function CameraController({ activeIndex, lite }: { activeIndex: number; lite: boolean }) {
+  const currentPos = useRef(new THREE.Vector3(7.4, 5.3, 10.8));
+  const currentLook = useRef(new THREE.Vector3(-2.4, 1.1, 0.0));
+  const desiredPos = useRef(new THREE.Vector3());
 
   useFrame(({ pointer, camera }, dt) => {
-    const target = Math.min(1, Math.max(0, progress.get()));
-    smooth.current += (target - smooth.current) * (1 - Math.exp(-dt * 4.5));
-    const p = smooth.current;
-    CAMERA_PATH.getPoint(p, pos);
-    LOOK_PATH.getPoint(p, look);
-    camera.position.copy(pos);
+    const preset = CAMERA_PRESETS[activeIndex] ?? CAMERA_PRESETS[-1]!;
+    desiredPos.current.copy(preset.pos);
     if (!lite) {
-      camera.position.x += pointer.x * 0.75;
-      camera.position.y += pointer.y * 0.35;
+      desiredPos.current.x += pointer.x * 0.55;
+      desiredPos.current.y += pointer.y * 0.25;
     }
-    camera.lookAt(look);
-    activeRef.current = activeNode(target);
+    const factor = 1 - Math.exp(-dt * 4.5);
+    currentPos.current.lerp(desiredPos.current, factor);
+    currentLook.current.lerp(preset.look, factor);
+    camera.position.copy(currentPos.current);
+    camera.lookAt(currentLook.current);
   });
 
   return null;
 }
 
-function Scene({ progress, lite }: { progress: MotionValue<number>; lite: boolean }) {
-  const activeRef = useRef(-1);
-
-  return (
-    <>
-      <color attach="background" args={[BG]} />
-      <fog attach="fog" args={[BG, 14, lite ? 34 : 44]} />
-      <ambientLight intensity={1.1} />
-      <directionalLight position={[8, 14, 6]} intensity={2.2} color="#ffd9a0" />
-      <pointLight position={[5, 4, -1]} intensity={16} color={TEAL} distance={15} />
-      <pointLight position={[-6, 4, 0]} intensity={16} color={AMBER} distance={15} />
-      <Grid
-        position={[0, 0.001, 0]}
-        args={[80, 80]}
-        cellSize={1}
-        cellThickness={0.55}
-        cellColor="#131d29"
-        sectionSize={5}
-        sectionThickness={1}
-        sectionColor="#213244"
-        fadeDistance={lite ? 30 : 42}
-        fadeStrength={1.6}
-        infiniteGrid
-      />
-      <CentralCore lite={lite} />
-      <DataParticles lite={lite} />
-      {NODES.map((def, i) => (
-        <SubsystemNode key={i} def={def} index={i} activeRef={activeRef} lite={lite} />
-      ))}
-      <Packets activeRef={activeRef} lite={lite} />
-      <CameraRig progress={progress} activeRef={activeRef} lite={lite} />
-    </>
-  );
-}
-
 export default function PipelineCanvas({
-  progress,
+  activeIndex,
   lite,
   running,
 }: {
-  progress: MotionValue<number>;
+  activeIndex: number;
   lite: boolean;
   running: boolean;
 }) {
@@ -367,10 +317,19 @@ export default function PipelineCanvas({
       frameloop={running ? "always" : "never"}
       dpr={lite ? 1 : [1, 1.5]}
       gl={{ antialias: !lite, powerPreference: "high-performance", alpha: false }}
-      camera={{ fov: 42, near: 0.1, far: 80, position: [3.4, 7.2, 15.2] }}
+      camera={{ fov: 38, near: 0.1, far: 60, position: [7.4, 5.3, 10.8] }}
       aria-hidden
     >
-      <Scene progress={progress} lite={lite} />
+      <color attach="background" args={[STAGE_BG]} />
+      <fog attach="fog" args={[STAGE_BG, 11, 24]} />
+      <ambientLight intensity={0.9} />
+      <directionalLight position={[6, 10, 8]} intensity={1.8} color="#fff1dc" />
+      <pointLight position={[-2.0, 2.5, 1.0]} intensity={10} color={AMBER} distance={7} />
+      <pointLight position={[0.2, 2.5, -1.2]} intensity={10} color={MINT} distance={7} />
+      <pointLight position={[2.2, 2.8, -0.5]} intensity={8} color={CORAL} distance={7} />
+      <KioskStructure activeIndex={activeIndex} />
+      <CablePackets lite={lite} activeIndex={activeIndex} />
+      <CameraController activeIndex={activeIndex} lite={lite} />
     </Canvas>
   );
 }

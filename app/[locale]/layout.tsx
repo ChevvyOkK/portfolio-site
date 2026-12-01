@@ -17,7 +17,7 @@ import { getContent } from "@/content/site";
 import { HTML_LANG, isLocale, LOCALES, OG_LOCALE } from "@/lib/i18n";
 import { localeAlternates, SITE_URL } from "@/lib/site";
 
-export const viewport: Viewport = { themeColor: "#07090d", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#f3efe6", colorScheme: "light" };
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -63,10 +63,10 @@ export default async function LocaleLayout({
 
   return (
     <html lang={HTML_LANG[locale]} data-scroll-behavior="smooth" className="h-full antialiased">
-      <body className="grain flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col">
         <a
           href="#main-content"
-          className="bg-amber text-ink sr-only px-4 py-2 font-mono text-sm font-semibold focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-50"
+          className="bg-accent sr-only px-4 py-2 font-mono text-sm font-semibold text-white focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-50"
         >
           {content.ui.skip}
         </a>

@@ -14,7 +14,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     <div
       role="group"
       aria-label={content.ui.languageLabel}
-      className={cn("inline-flex border border-line font-mono text-xs", className)}
+      className={cn("border-rule inline-flex border font-mono text-xs", className)}
     >
       {LOCALES.map((locale) => {
         const isActive = locale === active;
@@ -26,8 +26,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             aria-current={isActive ? "true" : undefined}
             aria-label={format(content.ui.languageSwitchTo, { name: LOCALE_NAMES[locale] })}
             className={cn(
-              "flex min-h-9 min-w-9 items-center justify-center px-2 transition-colors",
-              isActive ? "bg-amber text-ink" : "text-muted hover:text-fg",
+              "flex min-h-9 min-w-9 items-center justify-center px-2.5 transition-colors",
+              isActive ? "bg-ink font-semibold text-white" : "text-muted hover:text-ink",
             )}
           >
             {LOCALE_LABELS[locale]}

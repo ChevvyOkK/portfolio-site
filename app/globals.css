@@ -1,47 +1,45 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #07090d;
-  --color-panel: #0e131b;
-  --color-line: #1e293b;
-  --color-fg: #f2f0e9;
-  --color-muted: #94a3b8;
-  --color-amber: #ffb224;
-  --color-teal: #3be8c6;
+  --color-paper: #f6f4ee;
+  --color-paper-alt: #eae5d9;
+  --color-ink: #0e1015;
+  --color-ink-soft: #171a22;
+  --color-rule: #d4cdc0;
+  --color-muted: #575e6b;
+  --color-accent: #ff4d2e;
+  --color-teal: #0f766e;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk", "IBM Plex Sans", ui-sans-serif, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
-  background: var(--color-ink);
+  background: var(--color-paper);
 }
 
 body {
-  background: var(--color-ink);
-  color: var(--color-fg);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.6;
   overflow-x: clip;
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 178, 36, 0.08), transparent 65%),
-    radial-gradient(ellipse 60% 40% at 85% 30%, rgba(59, 232, 198, 0.06), transparent 60%);
 }
 
 ::selection {
-  background: var(--color-amber);
-  color: var(--color-ink);
+  background: var(--color-accent);
+  color: #ffffff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-amber);
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
 
@@ -49,38 +47,30 @@ body {
   html {
     scroll-behavior: auto;
   }
+  .marquee-track {
+    animation: none !important;
+  }
 }
 
-/* Subtle dot-grid atmospheric texture without external assets */
-.grain {
-  background-image:
-    radial-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px),
-    linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px);
-  background-size:
-    28px 28px,
-    100% 4px;
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
-.spotlight-card {
-  position: relative;
-  overflow: hidden;
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
 }
 
-.spotlight-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 178, 36, 0.11),
-    rgba(59, 232, 198, 0.04) 45%,
-    transparent 75%
-  );
+.marquee-track:hover {
+  animation-play-state: paused;
 }
 
-.spotlight-card:hover::before {
-  opacity: 1;
+.perspective-stage {
+  perspective: 1400px;
 }

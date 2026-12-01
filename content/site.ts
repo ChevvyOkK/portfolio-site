@@ -169,7 +169,7 @@ const ru: Content = {
     },
   ],
   dupeLab: {
-    kicker: "01 / интерактивный разбор",
+    kicker: "Лаборатория гонок",
     title: "Как возникает дюп и как я его закрываю",
     lead: "Запустите симуляцию двух одновременных переводов по $500 с баланса $500 и сравните наивный код с транзакцией на блокировках строк.",
     modes: {
@@ -215,7 +215,7 @@ const ru: Content = {
     },
   },
   featured: {
-    kicker: "02 / проекты",
+    kicker: "Ключевые проекты",
     title: "Что я построил",
     lead: "Пять репозиториев под продакшен-задачи GTA 5 RP. У каждого есть CI, тесты на настоящей базе и заметки к собеседованию.",
     items: [
@@ -303,8 +303,8 @@ const ru: Content = {
     ],
   },
   others: {
-    kicker: "03 / ещё",
-    title: "Другие репозитории",
+    kicker: "Другие репозитории",
+    title: "Вне GTA-экосистемы",
     lead: "Не про GTA — показывают ширину стека: Rust, C++20, WebAssembly и web-продукты.",
     items: [
       {
@@ -361,7 +361,7 @@ const ru: Content = {
     ],
   },
   craft: {
-    kicker: "04 / подход",
+    kicker: "Инженерный подход",
     title: "Как я пишу код",
     lead: "Инженерные правила, которые применяются в каждом проекте.",
     items: [
@@ -384,7 +384,7 @@ const ru: Content = {
     ],
   },
   stack: {
-    kicker: "05 / стек",
+    kicker: "Технический стек",
     title: "Чем я пользуюсь",
     groups: [
       {
@@ -401,7 +401,7 @@ const ru: Content = {
     ],
   },
   contact: {
-    kicker: "06 / контакты",
+    kicker: "Связаться",
     title: "Давайте поговорим",
     text: "Быстрее всего отвечаю в Telegram. Если команде нужен backend-разработчик на Node.js и TypeScript — напишите.",
     about:
@@ -494,7 +494,7 @@ const en: Content = {
     },
   ],
   dupeLab: {
-    kicker: "01 / interactive deep-dive",
+    kicker: "Concurrency Lab",
     title: "How money dupes happen — and how I stop them",
     lead: "Run a simulated race of two simultaneous $500 transfers from a $500 balance and compare naive code against ordered row locks.",
     modes: {
@@ -540,7 +540,7 @@ const en: Content = {
     },
   },
   featured: {
-    kicker: "02 / projects",
+    kicker: "Selected Work",
     title: "What I Built",
     lead: "Five repositories built to GTA 5 RP production standards. Every repo ships with CI, real-database integration tests, and interview notes.",
     items: [
@@ -628,8 +628,8 @@ const en: Content = {
     ],
   },
   others: {
-    kicker: "03 / more",
-    title: "Other Repositories",
+    kicker: "Other Repositories",
+    title: "Beyond GTA Servers",
     lead: "Beyond GTA: systems programming in Rust & C++20, WebAssembly, and web apps.",
     items: [
       {
@@ -686,7 +686,7 @@ const en: Content = {
     ],
   },
   craft: {
-    kicker: "04 / approach",
+    kicker: "Engineering Approach",
     title: "How I Write Code",
     lead: "Engineering standards enforced across every backend repository.",
     items: [
@@ -709,8 +709,8 @@ const en: Content = {
     ],
   },
   stack: {
-    kicker: "05 / stack",
-    title: "Tech Stack",
+    kicker: "Tech Stack",
+    title: "Tools & Runtime",
     groups: [
       {
         label: "languages",
@@ -726,7 +726,7 @@ const en: Content = {
     ],
   },
   contact: {
-    kicker: "06 / contact",
+    kicker: "Contact",
     title: "Let's Talk",
     text: "Fastest reply on Telegram. If your team is hiring a Node.js / TypeScript backend developer, reach out.",
     about:
