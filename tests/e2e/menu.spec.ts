@@ -27,7 +27,7 @@ test("a category window opens from its card and closes with Escape and the backd
   const dialog = page.getByRole("dialog", { name: "GTA5 RP servers" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
-  await expect(dialog.getByText("238 + 44 tests")).toBeVisible();
+  await expect(dialog.getByText("244 + 44 tests")).toBeVisible();
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
