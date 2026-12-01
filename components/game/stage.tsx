@@ -37,10 +37,10 @@ export function Stage({
   );
 
   return (
-    <div className="stage" data-stage={mode}>
+    <section className="stage" data-stage={mode} aria-label={label}>
       {mode === "static" && still}
       {mode === "webgl" && <SceneCanvas {...scene} label={label} onFail={() => setFailed(true)} />}
       {mode === "pending" && <noscript>{still}</noscript>}
-    </div>
+    </section>
   );
 }

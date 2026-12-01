@@ -102,9 +102,9 @@ export function CategoryWindow({
             type="button"
             className="win-x"
             onClick={onClose}
-            aria-label={ui.closeWindow}
+            aria-label={`Esc: ${ui.closeWindow}`}
           >
-            ESC ✕
+            ESC <span aria-hidden="true">✕</span>
           </button>
         </header>
         <h2 id="win-title">{category.title}</h2>

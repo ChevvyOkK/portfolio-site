@@ -19,7 +19,8 @@ export function LanguageSwitcher() {
             href={switchLocalePath(pathname, locale)}
             hrefLang={locale}
             aria-current={locale === active ? "true" : undefined}
-            aria-label={format(content.ui.languageSwitchTo, { name: LOCALE_NAMES[locale] })}
+            // The visible code leads the name so voice control can target "RU" / "EN".
+            aria-label={`${LOCALE_LABELS[locale]}: ${format(content.ui.languageSwitchTo, { name: LOCALE_NAMES[locale] })}`}
           >
             {LOCALE_LABELS[locale]}
           </Link>

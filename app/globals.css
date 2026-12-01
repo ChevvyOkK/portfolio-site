@@ -215,7 +215,7 @@ a {
 .menu .k {
   font: 12px var(--mono);
   width: 26px;
-  color: rgba(243, 239, 230, 0.3);
+  color: rgba(243, 239, 230, 0.55);
 }
 .menu .bar {
   height: 2px;

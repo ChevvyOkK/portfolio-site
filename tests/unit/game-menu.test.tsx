@@ -55,7 +55,7 @@ describe("GameMenu", () => {
     await user.click(card);
 
     const dialog = screen.getByRole("dialog", { name: "GTA5 RP servers" });
-    const close = within(dialog).getByRole("button", { name: "Close" });
+    const close = within(dialog).getByRole("button", { name: /Close/ });
     expect(close).toHaveFocus();
     await user.tab({ shift: true });
     expect(dialog.contains(document.activeElement)).toBe(true);

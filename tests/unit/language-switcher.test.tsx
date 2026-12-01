@@ -14,11 +14,11 @@ describe("LanguageSwitcher", () => {
       </LocaleProvider>,
     );
 
-    expect(screen.getByRole("link", { name: "Переключить на Русский" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Переключить на Русский/ })).toHaveAttribute(
       "aria-current",
       "true",
     );
-    expect(screen.getByRole("link", { name: "Переключить на English" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Переключить на English/ })).toHaveAttribute(
       "href",
       "/en",
     );
