@@ -79,6 +79,12 @@ const PROJECTS: ProjectBase[][] = [
     { repo: "ragemp-discord-bridge", tags: ["discord.js", "RabbitMQ", "zod"], tests: [79, 27] },
     { repo: "ragemp-admin-panel", tags: ["NestJS", "Kysely", "RabbitMQ", "Vue 3"] },
     { repo: "menyoo-map-converter", tags: ["TypeScript", "Node.js", "XML"], tests: [24] },
+    { repo: "rp-loadtest", tags: ["TypeScript", "MariaDB", "Redis", "RabbitMQ"], tests: [39, 2] },
+    {
+      repo: "rp-anticheat-analytics",
+      tags: ["Fastify", "RabbitMQ", "ClickHouse", "Vue 3"],
+      tests: [49, 3],
+    },
   ],
   [
     { repo: "swarm-arena-server", tags: ["Rust", "axum", "WebSocket"] },
@@ -92,6 +98,7 @@ const PROJECTS: ProjectBase[][] = [
       tags: ["Rust", "WASM", "React"],
       demo: "https://evosim-chevvy-okda.vercel.app",
     },
+    { repo: "glowshard", tags: ["TypeScript", "Canvas", "Vite", "WebAudio"], tests: [57] },
   ],
   [
     {
@@ -188,7 +195,7 @@ const ru: Content = {
   meta: {
     title: "Павел Довнар — игры, серверы, веб",
     description:
-      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 17 открытых проектов, 581 тест в CI.",
+      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 20 открытых проектов, 731 тест в CI.",
     ogTagline: "Серверы GTA5 RP, игры, сайты и приложения",
   },
   ui: {
@@ -202,7 +209,7 @@ const ru: Content = {
     hire: "Открыт к предложениям",
     menuLabel: "Главное меню",
     keys: { select: "выбор", open: "открыть", back: "назад" },
-    status: { passing: "passing", tests: "581 тест" },
+    status: { passing: "passing", tests: "731 тест" },
     close: "ESC",
     closeWindow: "Закрыть",
     category: "КАТЕГОРИЯ",
@@ -221,12 +228,12 @@ const ru: Content = {
     projects: {
       mode: "РЕЖИМ 01",
       text: "Четыре категории: серверы GTA5 RP, игры, сайты и приложения. Открой любую, и всплывёт окно с проектами.",
-      chips: ["17 проектов", "4 категории"],
+      chips: ["20 проектов", "4 категории"],
     },
     skills: {
       mode: "РЕЖИМ 02",
       text: "Дерево прокачки: язык, игровые платформы, данные и инфраструктура. Только то, что есть в реальном коде.",
-      chips: ["17 навыков", "581 тест"],
+      chips: ["17 навыков", "731 тест"],
     },
     about: {
       mode: "РЕЖИМ 03",
@@ -268,6 +275,14 @@ const ru: Content = {
             "Конвертер карт Menyoo",
             "CLI: превращает карты Menyoo (XML) в ресурсы FiveM, скрипты RAGE MP и JSON.",
           ],
+          [
+            "Нагрузочный тест RP-сервера",
+            "Сотни виртуальных игроков против кода сервера: p50/p95/p99, проверка инварианта денег. Нашёл, что bcrypt в основном потоке раздувает задержки.",
+          ],
+          [
+            "Аналитика античита",
+            "События из игры через RabbitMQ в ClickHouse, правила на спидхак, телепорт и всплеск денег, флаги обратно в Discord, дашборд.",
+          ],
         ],
       },
       {
@@ -286,6 +301,10 @@ const ru: Content = {
           [
             "evosim",
             "Симулятор искусственной жизни: существа с нейросетями эволюционируют естественным отбором.",
+          ],
+          [
+            "Glowshard",
+            "Браузерный рогалик: волны врагов, босс, апгрейды, ежедневный забег по общему сиду. Детерминированная симуляция с тестами.",
           ],
         ],
       },
@@ -335,8 +354,8 @@ const ru: Content = {
     sub: "Дерево прокачки. Уровень — сколько это использовано в реальных проектах",
     branches: branches(["ЯЗЫК", "ИГРОВЫЕ ПЛАТФОРМЫ", "ДАННЫЕ", "ЕЩЁ", "ИНФРАСТРУКТУРА"]),
     achievements: [
-      { value: "581", label: "тест проходит в CI" },
-      { value: "17", label: "открытых проектов" },
+      { value: "731", label: "тест проходит в CI" },
+      { value: "20", label: "открытых проектов" },
       { value: "2", label: "мультиплеерные платформы" },
       { value: "B2+", label: "английский" },
     ],
@@ -358,7 +377,7 @@ const en: Content = {
   meta: {
     title: "Pavel Dounar — games, servers, web",
     description:
-      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 17 public projects, 581 tests in CI.",
+      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 20 public projects, 731 tests in CI.",
     ogTagline: "GTA5 RP servers, games, websites and apps",
   },
   ui: {
@@ -372,7 +391,7 @@ const en: Content = {
     hire: "Open to offers",
     menuLabel: "Main menu",
     keys: { select: "select", open: "open", back: "back" },
-    status: { passing: "passing", tests: "581 tests" },
+    status: { passing: "passing", tests: "731 tests" },
     close: "ESC",
     closeWindow: "Close",
     category: "CATEGORY",
@@ -391,12 +410,12 @@ const en: Content = {
     projects: {
       mode: "MODE 01",
       text: "Four categories: GTA5 RP servers, games, websites and apps. Open any of them and a window with the projects pops up.",
-      chips: ["17 projects", "4 categories"],
+      chips: ["20 projects", "4 categories"],
     },
     skills: {
       mode: "MODE 02",
       text: "A skill tree: language, game platforms, data and infrastructure. Only what is in real code.",
-      chips: ["17 skills", "581 tests"],
+      chips: ["17 skills", "731 tests"],
     },
     about: {
       mode: "MODE 03",
@@ -441,6 +460,14 @@ const en: Content = {
             "Menyoo map converter",
             "A CLI that turns Menyoo maps (XML) into FiveM resources, RAGE MP scripts and JSON.",
           ],
+          [
+            "RP server load test",
+            "Hundreds of virtual players against the server code: p50/p95/p99 and a money invariant check. Found that bcrypt on the main thread inflates every latency.",
+          ],
+          [
+            "Anticheat analytics",
+            "Game events through RabbitMQ into ClickHouse, rules for speed hacks, teleports and money spikes, flags back to Discord, a dashboard.",
+          ],
         ],
       },
       {
@@ -459,6 +486,10 @@ const en: Content = {
           [
             "evosim",
             "An artificial life simulator: creatures with neural networks evolve by natural selection.",
+          ],
+          [
+            "Glowshard",
+            "A browser roguelite: enemy waves, a boss, upgrades and a daily run on a shared seed. Deterministic simulation with tests.",
           ],
         ],
       },
@@ -505,8 +536,8 @@ const en: Content = {
     sub: "A skill tree. The level shows how much each one is used in real projects",
     branches: branches(["LANGUAGE", "GAME PLATFORMS", "DATA", "MORE", "INFRASTRUCTURE"]),
     achievements: [
-      { value: "581", label: "tests passing in CI" },
-      { value: "17", label: "public projects" },
+      { value: "731", label: "tests passing in CI" },
+      { value: "20", label: "public projects" },
       { value: "2", label: "multiplayer platforms" },
       { value: "B2+", label: "English" },
     ],
