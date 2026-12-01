@@ -1,47 +1,37 @@
 import { notFound } from "next/navigation";
-import { AboutTeaser } from "@/components/home/about-teaser";
-import { AddonsStrip } from "@/components/home/addons-strip";
-import { AiRescue } from "@/components/home/ai-rescue";
-import { FeaturedWork } from "@/components/home/featured-work";
-import { FinalCta } from "@/components/home/final-cta";
-import { Hero } from "@/components/home/hero";
-import { HowItWork } from "@/components/home/how-it-work";
-import { ServicesGrid } from "@/components/home/services-grid";
-import { WhatYouGet } from "@/components/home/what-you-get";
-import { Reveal } from "@/components/motion/reveal";
+import { PipelineStage } from "@/components/scene/pipeline-stage";
+import { Contact, Craft, OtherProjects, Stack } from "@/components/sections/info";
+import { Projects } from "@/components/sections/projects";
+import { getContent } from "@/content/site";
 import { isLocale } from "@/lib/i18n";
+import { CONTACT_EMAIL, GITHUB_URL, TELEGRAM_URL } from "@/lib/contact";
 
-export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const content = getContent(locale);
+
+  const person = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: content.hero.name,
+    jobTitle: content.hero.role,
+    email: CONTACT_EMAIL,
+    sameAs: [GITHUB_URL, TELEGRAM_URL],
+  };
 
   return (
     <>
-      <Hero />
-      <Reveal>
-        <ServicesGrid locale={locale} />
-      </Reveal>
-      <Reveal>
-        <FeaturedWork locale={locale} />
-      </Reveal>
-      <Reveal>
-        <AddonsStrip locale={locale} />
-      </Reveal>
-      <Reveal>
-        <AiRescue locale={locale} />
-      </Reveal>
-      <Reveal>
-        <HowItWork />
-      </Reveal>
-      <Reveal>
-        <WhatYouGet locale={locale} />
-      </Reveal>
-      <Reveal>
-        <AboutTeaser locale={locale} />
-      </Reveal>
-      <Reveal>
-        <FinalCta locale={locale} />
-      </Reveal>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
+      />
+      <PipelineStage />
+      <Projects content={content} />
+      <OtherProjects content={content} />
+      <Craft content={content} />
+      <Stack content={content} />
+      <Contact content={content} />
     </>
   );
 }

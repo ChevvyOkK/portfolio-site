@@ -2,40 +2,32 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useDictionary, useLocale } from "@/components/i18n/locale-provider";
+import { useLocaleContext } from "@/components/i18n/locale-provider";
 import { cn } from "@/lib/cn";
 import { format, LOCALE_LABELS, LOCALE_NAMES, LOCALES, switchLocalePath } from "@/lib/i18n";
 
-/**
- * Real links, not a client-side toggle: every language has its own URL, so a shared
- * link keeps the language it was copied in and search engines can index both.
- */
 export function LanguageSwitcher({ className }: { className?: string }) {
   const pathname = usePathname();
-  const active = useLocale();
-  const dict = useDictionary();
+  const { locale: active, content } = useLocaleContext();
 
   return (
     <div
-      aria-label={dict.language.label}
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full border border-border bg-surface p-1",
-        className,
-      )}
+      role="group"
+      aria-label={content.ui.languageLabel}
+      className={cn("inline-flex border border-line font-mono text-xs", className)}
     >
       {LOCALES.map((locale) => {
         const isActive = locale === active;
-
         return (
           <Link
             key={locale}
             href={switchLocalePath(pathname, locale)}
             hrefLang={locale}
             aria-current={isActive ? "true" : undefined}
-            aria-label={format(dict.language.switchTo, { name: LOCALE_NAMES[locale] })}
+            aria-label={format(content.ui.languageSwitchTo, { name: LOCALE_NAMES[locale] })}
             className={cn(
-              "rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors",
-              isActive ? "bg-accent text-accent-foreground" : "text-muted hover:text-foreground",
+              "flex min-h-9 min-w-9 items-center justify-center px-2 transition-colors",
+              isActive ? "bg-amber text-ink" : "text-muted hover:text-fg",
             )}
           >
             {LOCALE_LABELS[locale]}
