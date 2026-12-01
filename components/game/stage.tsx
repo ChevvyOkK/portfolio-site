@@ -38,14 +38,7 @@ export function Stage({
   const mode: StageMode =
     prefersStatic === null ? "pending" : prefersStatic || failed ? "static" : "webgl";
   const still = (
-    <Image
-      src={`/scene/still-${locale}.jpg`}
-      alt={alt}
-      width={1600}
-      height={900}
-      sizes="100vw"
-      priority
-    />
+    <Image src={`/scene/still-${locale}.jpg`} alt={alt} width={1600} height={900} unoptimized />
   );
 
   return (

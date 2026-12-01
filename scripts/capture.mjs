@@ -33,7 +33,8 @@ async function open(url, viewport) {
   page.on("console", (msg) => msg.type() === "error" && errors.push(msg.text()));
   page.on("pageerror", (err) => errors.push(err.message));
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.mouse.move(viewport.width / 2, viewport.height / 2);
+  // Park the pointer in a corner so hover does not change the menu selection.
+  await page.mouse.move(viewport.width - 4, viewport.height - 4);
   return { context, page, errors };
 }
 
