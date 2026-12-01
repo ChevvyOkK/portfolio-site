@@ -1,23 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import "@fontsource/space-grotesk/600.css";
-import "@fontsource/space-grotesk/700.css";
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/sofia-sans-extra-condensed/800.css";
+import "@fontsource/sofia-sans-extra-condensed/900.css";
+import "@fontsource/sofia-sans-semi-condensed/400.css";
+import "@fontsource/sofia-sans-semi-condensed/600.css";
+import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/600.css";
-import "@fontsource/jetbrains-mono/700.css";
 import "../globals.css";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
-import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { getContent } from "@/content/site";
 import { HTML_LANG, isLocale, LOCALES, OG_LOCALE } from "@/lib/i18n";
 import { localeAlternates, SITE_URL } from "@/lib/site";
 
-export const viewport: Viewport = { themeColor: "#f3efe6", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#05070b", colorScheme: "dark" };
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -62,21 +57,16 @@ export default async function LocaleLayout({
   const content = getContent(locale);
 
   return (
-    <html lang={HTML_LANG[locale]} data-scroll-behavior="smooth" className="h-full antialiased">
-      <body className="flex min-h-full flex-col">
-        <a
-          href="#main-content"
-          className="bg-accent sr-only px-4 py-2 font-mono text-sm font-semibold text-white focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-50"
-        >
+    <html lang={HTML_LANG[locale]} data-mode="pending" className="antialiased">
+      <body>
+        <noscript>
+          <style>{".loader{display:none}"}</style>
+        </noscript>
+        <a href="#main-content" className="skip-link">
           {content.ui.skip}
         </a>
         <LocaleProvider locale={locale} content={content}>
-          <Header content={content} />
-          <ScrollProgress />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <Footer content={content} />
+          {children}
         </LocaleProvider>
       </body>
     </html>

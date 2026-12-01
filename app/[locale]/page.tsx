@@ -1,11 +1,9 @@
 import { notFound } from "next/navigation";
-import { PipelineStage } from "@/components/scene/pipeline-stage";
-import { DupeLab } from "@/components/sections/dupe-lab";
-import { Contact, Craft, OtherProjects, Stack } from "@/components/sections/info";
-import { Projects } from "@/components/sections/projects";
+import { Districts } from "@/components/districts/panels";
+import { CityExperience } from "@/components/hud/city-experience";
 import { getContent } from "@/content/site";
-import { isLocale } from "@/lib/i18n";
 import { CONTACT_EMAIL, GITHUB_URL, TELEGRAM_URL } from "@/lib/contact";
+import { isLocale } from "@/lib/i18n";
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -15,8 +13,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const person = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: content.hero.name,
-    jobTitle: content.hero.role,
+    name: content.intro.name,
+    jobTitle: content.intro.role,
     email: CONTACT_EMAIL,
     sameAs: [GITHUB_URL, TELEGRAM_URL],
   };
@@ -27,13 +25,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
       />
-      <PipelineStage />
-      <DupeLab content={content} />
-      <Projects content={content} />
-      <OtherProjects content={content} />
-      <Craft content={content} />
-      <Stack content={content} />
-      <Contact content={content} />
+      <CityExperience>
+        <Districts content={content} />
+      </CityExperience>
     </>
   );
 }
