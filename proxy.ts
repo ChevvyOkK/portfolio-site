@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+﻿import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n";
 
 /**
@@ -48,5 +48,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Everything except Next internals, metadata routes and files in public/.
-  matcher: ["/((?!_next/|api/|city/|cv/|favicon.ico|robots.txt|sitemap.xml|opengraph-image).*)"],
+  matcher: ["/((?!_next/|api/|scene/|cv/|favicon.ico|robots.txt|sitemap.xml|opengraph-image).*)"],
 };

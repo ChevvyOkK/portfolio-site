@@ -1,18 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import "@fontsource/sofia-sans-extra-condensed/800.css";
-import "@fontsource/sofia-sans-extra-condensed/900.css";
-import "@fontsource/sofia-sans-semi-condensed/400.css";
-import "@fontsource/sofia-sans-semi-condensed/600.css";
-import "@fontsource/jetbrains-mono/500.css";
-import "@fontsource/jetbrains-mono/600.css";
+import "@fontsource/exo-2/300.css";
+import "@fontsource/exo-2/400.css";
+import "@fontsource/exo-2/600.css";
+import "@fontsource/exo-2/700.css";
+import "@fontsource/exo-2/800.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/700.css";
 import "../globals.css";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { getContent } from "@/content/site";
 import { HTML_LANG, isLocale, LOCALES, OG_LOCALE } from "@/lib/i18n";
 import { localeAlternates, SITE_URL } from "@/lib/site";
 
-export const viewport: Viewport = { themeColor: "#05070b", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0b0b1a", colorScheme: "dark" };
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -57,12 +58,9 @@ export default async function LocaleLayout({
   const content = getContent(locale);
 
   return (
-    <html lang={HTML_LANG[locale]} data-mode="pending" className="antialiased">
+    <html lang={HTML_LANG[locale]}>
       <body>
-        <noscript>
-          <style>{".loader{display:none}"}</style>
-        </noscript>
-        <a href="#main-content" className="skip-link">
+        <a href="#menu" className="skip-link">
           {content.ui.skip}
         </a>
         <LocaleProvider locale={locale} content={content}>

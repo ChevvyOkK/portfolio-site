@@ -1,20 +1,30 @@
-import type { SignLabels } from "@/components/city/kit";
-import type { DistrictId } from "@/lib/city/layout";
-import type { Locale } from "@/lib/i18n";
+import { GITHUB_URL } from "@/lib/contact";
+import type { Locale, PluralForms } from "@/lib/i18n";
 
-export type Tests = { unit?: number; integration?: number; total?: number };
+export const SECTIONS = ["projects", "skills", "about", "contact"] as const;
+export type SectionId = (typeof SECTIONS)[number];
 
-export type Case = {
+export type Project = {
+  name: string;
+  description: string;
+  tags: string[];
+  /** Repository name under github.com/ChevvyOkK. */
   repo: string;
-  title: string;
-  lead: string;
-  highlights: string[];
-  tech: string[];
-  tests: Tests;
-  github: string;
+  demo?: string;
+  /** Test counts from the repository README / CI: unit first, then integration. */
+  tests?: number[];
 };
 
-export type OtherProject = { name: string; description: string; tech: string; url: string };
+export type Category = {
+  /** Short in-world name, shown on the shard and in the window header. */
+  key: string;
+  icon: string;
+  title: string;
+  sub: string;
+  projects: Project[];
+};
+
+export type SkillNode = { name: string; level: number; chained?: boolean };
 
 export type Content = {
   meta: { title: string; description: string; ogTagline: string };
@@ -24,589 +34,480 @@ export type Content = {
     languageSwitchTo: string;
     sceneLabel: string;
     staticAlt: string;
-    status: { online: string; services: string; ci: string };
-    cv: string;
-    cvUrl: string;
-    loading: { title: string; tipLabel: string; tips: string[] };
-    controls: string;
-    mapLabel: string;
-    mapJump: string;
-    hidePanels: string;
-    showPanels: string;
-    floor: string;
-    underground: string;
-    source: string;
-    tests: string;
-    unit: string;
-    integration: string;
-    total: string;
-    tech: string;
-    districtNav: string;
+    brand: string;
+    hire: string;
+    menuLabel: string;
+    keys: { select: string; open: string; back: string };
+    status: { passing: string; tests: string };
+    close: string;
+    closeWindow: string;
+    category: string;
+    demo: string;
+    code: string;
+    projectForms: PluralForms;
+    testForms: PluralForms;
   };
-  districts: Record<DistrictId, { zone: string; sub: string; key: string }>;
-  intro: { name: string; role: string; line: string; routeTitle: string; scrollHint: string };
-  server: Case & {
-    systems: string[];
-    systemsTitle: string;
-    foundation: { tables: string[] };
+  hero: { name: string; accent: string; lead: string };
+  menu: Record<SectionId, string>;
+  preview: Record<SectionId, { mode: string; text: string; chips: string[] }>;
+  projects: { sub: string; categories: Category[] };
+  skills: {
+    sub: string;
+    branches: { title: string; nodes: SkillNode[] }[];
+    achievements: { value: string; label: string }[];
   };
-  depot: {
-    title: string;
-    lead: string;
-    from: string;
-    to: string;
-    topicsOut: string[];
-    topicsIn: string[];
-    legend: { pending: string; acked: string; dead: string };
-    highlights: string[];
-    adminNote: string;
-    adminRepo: string;
-    honest: string;
-  };
-  antenna: Case;
-  bank: Case & { ledger: string };
-  construction: Case & { blueprint: string[] };
-  overview: {
-    title: string;
-    about: string;
-    stackTitle: string;
-    stack: { label: string; items: string[] }[];
-    othersTitle: string;
-    others: OtherProject[];
-    contactTitle: string;
-    contactText: string;
-    cvRu: string;
-    cvEn: string;
-    email: string;
-  };
-  signs: SignLabels;
+  about: { sub: string; paragraphs: string[] };
+  contact: { sub: string; links: { label: string; value: string; href: string }[] };
 };
 
-const GH = "https://github.com/ChevvyOkK";
+/** Data that does not depend on the language: repositories, tags, links, test counts. */
+type ProjectBase = Omit<Project, "name" | "description">;
 
-const BLUEPRINT = [
-  "<SpoonerPlacements>",
-  "  <Placement>",
-  "    <ModelHash>0x…</ModelHash>",
-  "    <PositionRotation>",
-  "      <X>-72.0</X> <Y>144.0</Y>",
-  "  </Placement>",
-  "→ fxmanifest.lua",
-  "→ mp.objects.new(…)",
-  "→ placements.json",
+const PROJECTS: ProjectBase[][] = [
+  [
+    {
+      repo: "ragemp-rp-server",
+      tags: ["TypeScript", "Kysely", "Redis", "RabbitMQ"],
+      tests: [238, 44],
+    },
+    { repo: "fivem-rp-economy", tags: ["TypeScript", "oxmysql", "Lua"], tests: [35, 17] },
+    { repo: "ragemp-discord-bridge", tags: ["discord.js", "RabbitMQ", "zod"], tests: [79, 27] },
+    { repo: "ragemp-admin-panel", tags: ["NestJS", "Kysely", "RabbitMQ", "Vue 3"] },
+    { repo: "menyoo-map-converter", tags: ["TypeScript", "Node.js", "XML"], tests: [24] },
+  ],
+  [
+    { repo: "swarm-arena-server", tags: ["Rust", "axum", "WebSocket"] },
+    {
+      repo: "swarm-arena-client",
+      tags: ["JavaScript", "Canvas"],
+      demo: "https://swarm-arena-client-am3r0wwh7-chevvy-okda.vercel.app",
+    },
+    {
+      repo: "evosim",
+      tags: ["Rust", "WASM", "React"],
+      demo: "https://evosim-chevvy-okda.vercel.app",
+    },
+  ],
+  [
+    {
+      repo: "cafe-website",
+      tags: ["React 19", "TypeScript", "Vite", "Tailwind 4"],
+      demo: "https://cafe-website-psi-pied.vercel.app",
+    },
+    {
+      repo: "aether-agency",
+      tags: ["HTML", "CSS", "JavaScript"],
+      demo: "https://aether-agency-green.vercel.app",
+    },
+    {
+      repo: "nexuspc",
+      tags: ["HTML", "CSS", "JavaScript"],
+      demo: "https://nexuspc-kappa.vercel.app",
+    },
+  ],
+  [
+    { repo: "skillforge", tags: ["TypeScript"], demo: "https://skillforge-rouge-six.vercel.app" },
+    {
+      repo: "statusforge",
+      tags: ["JavaScript", "GitHub Actions"],
+      demo: "https://statusforge-one.vercel.app",
+    },
+    { repo: "devflow-studio", tags: ["C++20", "Qt 6"] },
+    { repo: "envcheck", tags: ["Rust", "CLI"] },
+    { repo: "contextguard", tags: ["JavaScript", "CLI"], demo: "https://contextguard.tech/" },
+  ],
 ];
 
-const TABLES = [
-  "accounts",
-  "characters",
-  "inventory_items",
-  "money_transactions",
-  "jail_sentences",
-  "admin_audit",
-];
+const CATEGORY_ICONS = ["RP", "GM", "WEB", "APP"];
 
-const LEDGER =
-  "+500 cash → bank · ok | transfer 42 → 77 · FOR UPDATE · ok | -500 · insufficient_funds · rejected | +120 courier payout · ok | ledger = balance ✓";
-
-const URL = {
-  admin: `${GH}/ragemp-admin-panel`,
-  statusforge: `${GH}/statusforge`,
-  arenaServer: `${GH}/swarm-arena-server`,
-  arenaClient: `${GH}/swarm-arena-client`,
-  envcheck: `${GH}/envcheck`,
-  evosim: `${GH}/evosim`,
-  skillforge: `${GH}/skillforge`,
-  devflow: `${GH}/devflow-studio`,
-  cafe: `${GH}/cafe-website`,
+type CategoryCopy = Omit<Category, "icon" | "projects"> & {
+  projects: [name: string, description: string][];
 };
+
+function categories(copy: CategoryCopy[]): Category[] {
+  return copy.map((category, i) => ({
+    ...category,
+    icon: CATEGORY_ICONS[i],
+    projects: category.projects.map(([name, description], j) => ({
+      name,
+      description,
+      ...PROJECTS[i][j],
+    })),
+  }));
+}
+
+/** Levels count how much a skill is used in the repositories above, out of five. */
+function branches(titles: string[]) {
+  const nodes: SkillNode[][] = [
+    [
+      { name: "JavaScript", level: 4 },
+      { name: "TypeScript", level: 4, chained: true },
+      { name: "Node.js", level: 4, chained: true },
+    ],
+    [
+      { name: "RAGE MP", level: 3 },
+      { name: "FiveM", level: 3 },
+      { name: "Lua", level: 1 },
+    ],
+    [
+      { name: "SQL", level: 4 },
+      { name: "MariaDB", level: 3, chained: true },
+      { name: "Kysely", level: 3, chained: true },
+      { name: "Redis", level: 2 },
+    ],
+    [
+      { name: "Rust", level: 2 },
+      { name: "React", level: 2 },
+      { name: "C++ / Qt", level: 2 },
+    ],
+    [
+      { name: "RabbitMQ", level: 2 },
+      { name: "GitHub Actions", level: 3 },
+      { name: "Vitest", level: 3 },
+      { name: "Vue 3", level: 2 },
+    ],
+  ];
+  return titles.map((title, i) => ({ title, nodes: nodes[i] }));
+}
+
+function contactLinks(email: string, cv: string, cvUrl: string) {
+  return [
+    { label: "Telegram", value: "@Chevvyxd", href: "https://t.me/Chevvyxd" },
+    { label: email, value: "paveldounar@gmail.com", href: "mailto:paveldounar@gmail.com" },
+    { label: "GitHub", value: "ChevvyOkK", href: GITHUB_URL },
+    { label: cv, value: "PDF", href: cvUrl },
+  ];
+}
 
 const ru: Content = {
   meta: {
-    title: "Павел Довнар — backend-разработчик для серверов GTA 5 RP",
+    title: "Павел Довнар — игры, серверы, веб",
     description:
-      "Node.js и TypeScript для RAGE MP и FiveM: сервер не доверяет клиенту, деньги не дюпаются, сообщения доходят через RabbitMQ. Портфолио в виде ночного города.",
-    ogTagline: "Backend для серверов GTA 5 RP: Node.js, TypeScript, MariaDB, RabbitMQ",
+      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 16 открытых проектов, 464 теста в CI.",
+    ogTagline: "Серверы GTA5 RP, игры, сайты и приложения",
   },
   ui: {
-    skip: "Перейти к содержимому",
+    skip: "Перейти к меню",
     languageLabel: "Язык интерфейса",
     languageSwitchTo: "Переключить на {name}",
     sceneLabel:
-      "Ночной город: каждый район — один из проектов. Небоскрёб сервера, депо RabbitMQ, радиовышка Discord-бота, банковское хранилище и стройка.",
-    staticAlt:
-      "Ночной процедурный город с небоскрёбом сервера, депо, радиовышкой, хранилищем и стройкой",
-    status: { online: "ОНЛАЙН", services: "4 сервиса", ci: "CI" },
-    cv: "CV",
-    cvUrl: "/cv/Pavel_Dounar_CV_RU.pdf",
-    loading: {
-      title: "Загрузка города",
-      tipLabel: "Совет",
-      tips: [
-        "Сервер не доверяет клиенту: каждое событие проходит лимит частоты и проверку типов и диапазонов.",
-        "Переводы идут в транзакции с SELECT … FOR UPDATE, строки блокируются по возрастанию id. Так деньги не дюпаются.",
-        "Каждое изменение баланса пишется в money_transactions, и сервер регулярно сверяет журнал с балансами.",
-        "Битое сообщение не роняет бота и не теряется: оно уходит в очередь dead-letters.",
-        "Повторная доставка не создаёт второй тикет: обработчики идемпотентны.",
-        "Игра работает и без бота: если RabbitMQ недоступен, публикация возвращает false и не мешает игре.",
-        "oxmysql проглатывает исключение в startTransaction. Адаптер отличает его от бизнес-отказа.",
-        "Menyoo хранит хэши моделей как uint32, а FiveM и RAGE MP ждут int32.",
-      ],
-    },
-    controls: "Колесо — полёт · 1–7 или ← → — районы · Esc — скрыть панели",
-    mapLabel: "Карта города",
-    mapJump: "Перелететь: {name}",
-    hidePanels: "Скрыть панели (Esc)",
-    showPanels: "Показать панели",
-    floor: "Этажи {from}–{to}",
-    underground: "Фундамент · MariaDB 11.4",
-    source: "Код на GitHub",
-    tests: "Тесты в CI",
-    unit: "юнит",
-    integration: "интеграционных",
-    total: "тестов",
-    tech: "Стек",
-    districtNav: "Районы города",
+      "Сцена: долина в горах на закате, над ней парит кристалл-сервер, рядом четыре осколка — категории проектов, в небе созвездие навыков.",
+    staticAlt: "Долина на закате с парящим кристаллом и четырьмя осколками-категориями",
+    brand: "PAVEL DOUNAR · DEVELOPER",
+    hire: "Открыт к предложениям",
+    menuLabel: "Главное меню",
+    keys: { select: "выбор", open: "открыть", back: "назад" },
+    status: { passing: "passing", tests: "464 теста" },
+    close: "ESC",
+    closeWindow: "Закрыть",
+    category: "КАТЕГОРИЯ",
+    demo: "Демо ↗",
+    code: "Код",
+    projectForms: { one: "проект", few: "проекта", many: "проектов" },
+    testForms: { one: "тест", few: "теста", many: "тестов" },
   },
-  districts: {
-    intro: { zone: "Город", sub: "въезд", key: "1" },
-    server: { zone: "Даунтаун", sub: "ragemp-rp-server", key: "2" },
-    depot: { zone: "Депо", sub: "RabbitMQ", key: "3" },
-    antenna: { zone: "Радиовышка", sub: "ragemp-discord-bridge", key: "4" },
-    bank: { zone: "Хранилище", sub: "fivem-rp-economy", key: "5" },
-    construction: { zone: "Стройка", sub: "menyoo-map-converter", key: "6" },
-    overview: { zone: "Над городом", sub: "контакты", key: "7" },
-  },
-  intro: {
+  hero: {
     name: "Павел Довнар",
-    role: "Backend-разработчик для серверов GTA 5 RP",
-    line: "Node.js и TypeScript для RAGE MP и FiveM. Этот город построен из моих проектов: в небоскрёбе живёт игровой сервер, по улицам едут сообщения RabbitMQ, на окраинах стоят Discord-бот, хранилище и стройка.",
-    routeTitle: "Маршрут",
-    scrollHint: "Листайте вниз — камера полетит по городу",
+    accent: "игры, серверы, веб",
+    lead: "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL.",
   },
-  server: {
-    repo: "ragemp-rp-server",
-    title: "Сервер, который не верит клиенту",
-    lead: "Ролевой сервер для RAGE MP. Деньги, предметы, оплату работы и сроки наказаний решает сервер, клиент передаёт только намерение.",
-    systemsTitle: "Этажи башни",
-    systems: ["Вход", "Персонаж", "Инвентарь", "Курьер", "Банк", "Админка", "Тюрьма", "Античит"],
-    highlights: [
-      "Каждый onRemote проходит лимит частоты на игрока и проверку числа, типов и диапазонов аргументов. Невалидный вызов логируется как модифицированный клиент.",
-      "Передачи и переводы идут в транзакциях с SELECT … FOR UPDATE по возрастанию id, каждое изменение баланса пишется в журнал money_transactions.",
-      "Слои events → service → repository: бизнес-логика не знает про mp и тестируется без игры, SQL живёт в репозиториях на Kysely.",
-    ],
-    tech: [
-      "Node.js 14",
-      "TypeScript",
-      "MariaDB 11.4",
-      "Kysely",
-      "Redis 7.4",
-      "RabbitMQ",
-      "Vue 3 (CEF)",
-    ],
-    tests: { unit: 238, integration: 44 },
-    github: `${GH}/ragemp-rp-server`,
-    foundation: { tables: TABLES },
-  },
-  depot: {
-    title: "Депо: каждая машина — сообщение",
-    lead: "Сервер и Discord-бот общаются через RabbitMQ. Сообщение выезжает из башни, ждёт в очереди, ворота проверяют схему и подтверждают доставку. Битое сообщение эвакуатор увозит на стоянку dead-letters.",
-    from: "ragemp-rp-server",
-    to: "ragemp-discord-bridge",
-    topicsOut: ["report.created", "alert.raised", "admin.action", "link.requested"],
-    topicsIn: ["report.reply", "report.closed", "link.confirmed"],
-    legend: {
-      pending: "в пути и в очереди",
-      acked: "ack после полной обработки",
-      dead: "не прошло схему → dead-letters",
+  menu: { projects: "Проекты", skills: "Навыки", about: "Обо мне", contact: "Контакты" },
+  preview: {
+    projects: {
+      mode: "РЕЖИМ 01",
+      text: "Четыре категории: серверы GTA5 RP, игры, сайты и приложения. Открой любую, и всплывёт окно с проектами.",
+      chips: ["16 проектов", "4 категории"],
     },
-    highlights: [
-      "Доставка «хотя бы один раз»: ack только после обработки, publisher confirms на отправке.",
-      "Игра не зависит от бота: без AMQP_URL мост выключен, при недоступном RabbitMQ публикация возвращает false.",
-    ],
-    adminNote: "В ту же очередь game.inbox приходят санкции из веб-панели на NestJS:",
-    adminRepo: "ragemp-admin-panel",
-    honest: "Трафик на улицах — визуализация протокола, а не живые данные.",
+    skills: {
+      mode: "РЕЖИМ 02",
+      text: "Дерево прокачки: язык, игровые платформы, данные и инфраструктура. Только то, что есть в реальном коде.",
+      chips: ["17 навыков", "464 теста"],
+    },
+    about: {
+      mode: "РЕЖИМ 03",
+      text: "Студент Politechnika Wrocławska. Делаю ту часть игры, которую игрок не видит, но чувствует.",
+      chips: ["Вроцлав", "EN B2+"],
+    },
+    contact: {
+      mode: "РЕЖИМ 04",
+      text: "Telegram, почта, GitHub и резюме в PDF. Открыт к стажировке и работе.",
+      chips: ["Telegram", "GitHub", "CV"],
+    },
   },
-  antenna: {
-    repo: "ragemp-discord-bridge",
-    title: "Радиовышка: игра ⇄ Discord",
-    lead: "Discord-бот для RP-сервера. Игрок пишет /report, админ отвечает в Discord, ответ возвращается в игру. А ещё статистика тикетов, ленты античита и привязка аккаунта.",
-    highlights: [
-      "Идемпотентность: повторная доставка не создаёт второй тикет, второй пост в ленте или вторую привязку.",
-      "Гонки закрыты в SQL: два админа не возьмут один тикет, код привязки одноразовый — условный UPDATE.",
-      "Всё входящее проверяется схемами zod, упоминания в Discord отключены, имена экранируются.",
-    ],
-    tech: ["TypeScript", "discord.js", "RabbitMQ", "MariaDB", "Kysely", "zod"],
-    tests: { unit: 79, integration: 27 },
-    github: `${GH}/ragemp-discord-bridge`,
+  projects: {
+    sub: "Выбери категорию или кликни по осколку в мире",
+    categories: categories([
+      {
+        key: "GTA5 RP",
+        title: "Серверы GTA5 RP",
+        sub: "RAGE MP и FiveM: сервер, экономика, админка, Discord и инструменты",
+        projects: [
+          [
+            "RP-сервер на RAGE MP",
+            "Ролевой сервер на TypeScript: экономика без дюпов, серверный античит, интерфейс на Vue, тесты на реальной MariaDB.",
+          ],
+          [
+            "Экономика для FiveM",
+            "Наличные, банк, предметы и переводы без дюпов через oxmysql, экспорты для Lua-скриптов.",
+          ],
+          [
+            "Discord-мост",
+            "Бот для RP-сервера: репорты, статистика тикетов, ленты античита, привязка аккаунтов через RabbitMQ.",
+          ],
+          ["Админ-панель", "Веб-админка для RP-сервера поверх той же базы и очередей."],
+          [
+            "Конвертер карт Menyoo",
+            "CLI: превращает карты Menyoo (XML) в ресурсы FiveM, скрипты RAGE MP и JSON.",
+          ],
+        ],
+      },
+      {
+        key: "ИГРЫ",
+        title: "Разработка игр",
+        sub: "Мультиплеер в реальном времени и симуляции",
+        projects: [
+          [
+            "Swarm Arena · сервер",
+            "Сервер мультиплеерной арены в реальном времени: авторитарный тик 20 раз в секунду, WebSocket.",
+          ],
+          [
+            "Swarm Arena · клиент",
+            "Клиент арены на Canvas и чистом JS, подключается к серверу по WebSocket.",
+          ],
+          [
+            "evosim",
+            "Симулятор искусственной жизни: существа с нейросетями эволюционируют естественным отбором.",
+          ],
+        ],
+      },
+      {
+        key: "САЙТЫ",
+        title: "Сайты",
+        sub: "Лендинги и магазины, все открываются вживую",
+        projects: [
+          ["Кофейня", "Сайт европейского бренда specialty-кофе."],
+          [
+            "Aether Agency",
+            "Лендинг креативного агентства: анимации при прокрутке, калькулятор цен, кейсы.",
+          ],
+          [
+            "NexusPC",
+            "Прототип магазина комплектующих: фильтры каталога, страницы товаров, корзина.",
+          ],
+        ],
+      },
+      {
+        key: "ПРИЛОЖЕНИЯ",
+        title: "Приложения и инструменты",
+        sub: "Веб-приложения, десктоп и CLI",
+        projects: [
+          [
+            "SkillForge",
+            "Платформа учебных роадмапов: зависимые этапы, автоматический прогресс, публичные роадмапы.",
+          ],
+          [
+            "StatusForge",
+            "Статус-страница для сервисов: проверки по cron в GitHub Actions, git вместо базы, без сервера.",
+          ],
+          [
+            "DevFlow Studio",
+            "Десктоп-приложение: задачи, заметки и сниппеты, полнотекстовый поиск, undo/redo по всему приложению.",
+          ],
+          [
+            "envcheck",
+            "CLI проверяет переменные окружения по схеме до того, как ошибка всплывёт в продакшене.",
+          ],
+          ["ContextGuard", "CLI для локального аудита расхода токенов и стоимости Claude Code."],
+        ],
+      },
+    ]),
   },
-  bank: {
-    repo: "fivem-rp-economy",
-    title: "Хранилище, которое нельзя задюпать",
-    lead: "Ресурс экономики для FiveM на TypeScript: наличные, банк, предметы и передачи между игроками. Вызывается из Lua через exports, без привязки к ESX и QBCore.",
-    highlights: [
-      "Одна транзакция на операцию, строки блокируются в детерминированном порядке. В тестах 20 одновременных переводов и встречные переводы без дедлока.",
-      "Схема как последний рубеж: INT UNSIGNED, CHECK на размер стека, внешние ключи.",
-      "Найден подвох oxmysql: исключение в startTransaction проглатывается и выглядит как бизнес-отказ. Адаптер их различает.",
+  skills: {
+    sub: "Дерево прокачки. Уровень — сколько это использовано в реальных проектах",
+    branches: branches(["ЯЗЫК", "ИГРОВЫЕ ПЛАТФОРМЫ", "ДАННЫЕ", "ЕЩЁ", "ИНФРАСТРУКТУРА"]),
+    achievements: [
+      { value: "464", label: "теста проходят в CI" },
+      { value: "16", label: "открытых проектов" },
+      { value: "2", label: "мультиплеерные платформы" },
+      { value: "B2+", label: "английский" },
     ],
-    tech: ["TypeScript", "oxmysql", "Lua exports", "MariaDB 11.4"],
-    tests: { unit: 35, integration: 17 },
-    github: `${GH}/fivem-rp-economy`,
-    ledger: LEDGER,
   },
-  construction: {
-    repo: "menyoo-map-converter",
-    title: "Стройка по чертежу Menyoo",
-    lead: "CLI, который превращает карты Menyoo (XML SpoonerPlacements) в готовый код: ресурс FiveM, серверный скрипт RAGE MP или JSON.",
-    highlights: [
-      "Один вход, три выхода. Генераторы — чистые функции: возвращают содержимое файлов и тестируются без диска.",
-      "Формат Menyoo разобран по исходникам и описан, включая перевод хэшей uint32 в int32.",
-      "Честные ограничения: педы, транспорт и вложения не переносятся, CLI предупреждает с номером Placement.",
+  about: {
+    sub: "Вроцлав, Польша",
+    paragraphs: [
+      "Учусь на 2 курсе Technical Computer Science в Politechnika Wrocławska. Делаю серверную часть игр: то, что игрок не видит, но из-за чего у него не пропадают деньги, а сервер не падает в пиковый онлайн.",
+      "Люблю, когда правила игры живут на сервере, а не на клиенте, когда у каждой операции есть тест, а у каждого решения — причина, которую можно объяснить.",
     ],
-    tech: ["TypeScript", "Node.js", "XML", "CLI"],
-    tests: { total: 24 },
-    github: `${GH}/menyoo-map-converter`,
-    blueprint: BLUEPRINT,
   },
-  overview: {
-    title: "Над городом",
-    about:
-      "Я Павел Довнар, backend-разработчик на Node.js и TypeScript. Пишу серверную часть для GTA 5 RP на RAGE MP и FiveM. Учусь на Technical Computer Science в Politechnika Wrocławska, английский B2+, делал веб-проекты на фрилансе.",
-    stackTitle: "Справочник улиц",
-    stack: [
-      { label: "Языки", items: ["TypeScript", "Node.js", "SQL", "Lua (exports)", "Rust", "C++20"] },
-      { label: "Backend", items: ["NestJS", "Kysely", "zod", "discord.js", "JWT"] },
-      { label: "Данные и очереди", items: ["MariaDB", "mysql2", "oxmysql", "Redis", "RabbitMQ"] },
-      { label: "GTA MP и UI", items: ["RAGE MP API", "FiveM", "Vue 3 (CEF)", "Next.js", "React"] },
-      {
-        label: "Качество",
-        items: ["Vitest", "Docker Compose", "GitHub Actions", "ESLint, Prettier", "Linux"],
-      },
-    ],
-    othersTitle: "Другие адреса",
-    others: [
-      {
-        name: "ragemp-admin-panel",
-        description:
-          "Веб-панель админов поверх БД сервера: поиск игроков, санкции через RabbitMQ, дашборд экономики.",
-        tech: "NestJS, Vue 3, Kysely",
-        url: URL.admin,
-      },
-      {
-        name: "swarm-arena-server",
-        description: "Сервер real-time аренной игры: WebSocket, авторитетный тик 20 Гц.",
-        tech: "Rust, axum",
-        url: URL.arenaServer,
-      },
-      {
-        name: "swarm-arena-client",
-        description: "Клиент SwarmArena на canvas и ванильном JS.",
-        tech: "JavaScript, Canvas",
-        url: URL.arenaClient,
-      },
-      {
-        name: "statusforge",
-        description: "Статус-страница: пинги из GitHub Actions по cron, git как хранилище.",
-        tech: "JavaScript, GitHub Actions",
-        url: URL.statusforge,
-      },
-      {
-        name: "envcheck",
-        description: "CLI проверяет переменные окружения по схеме до деплоя.",
-        tech: "Rust",
-        url: URL.envcheck,
-      },
-      {
-        name: "evosim",
-        description: "Симулятор искусственной жизни: существа с нейросетью эволюционируют.",
-        tech: "Rust, WASM, React",
-        url: URL.evosim,
-      },
-      {
-        name: "skillforge",
-        description: "Учебные дорожные карты с зависимыми вехами.",
-        tech: "TypeScript",
-        url: URL.skillforge,
-      },
-      {
-        name: "devflow-studio",
-        description: "Десктоп-приложение: задачи, заметки и сниппеты с полнотекстовым поиском.",
-        tech: "C++20, Qt 6",
-        url: URL.devflow,
-      },
-      {
-        name: "cafe-website",
-        description: "Сайт кофейного бренда, фриланс.",
-        tech: "React 19, Vite",
-        url: URL.cafe,
-      },
-    ],
-    contactTitle: "Связаться",
-    contactText:
-      "Быстрее всего отвечаю в Telegram. Если проекту нужен backend на Node.js и TypeScript — напишите.",
-    cvRu: "CV на русском (PDF)",
-    cvEn: "CV in English (PDF)",
-    email: "Почта",
-  },
-  signs: {
-    name: "ПАВЕЛ ДОВНАР",
-    role: "BACKEND · NODE.JS · TYPESCRIPT",
-    server: "СЕРВЕР",
-    depot: "ДЕПО",
-    antenna: "РАДИОВЫШКА",
-    bank: "ХРАНИЛИЩЕ",
-    construction: "СТРОЙКА",
-    foundation: "MariaDB 11.4",
-    deadLetter: "DEAD LETTERS",
-    heroTag: "report.created",
+  contact: {
+    sub: "Отвечаю быстрее всего в Telegram",
+    links: contactLinks("Почта", "Резюме", "/cv/Pavel_Dounar_CV_RU.pdf"),
   },
 };
 
 const en: Content = {
   meta: {
-    title: "Pavel Dounar — backend developer for GTA 5 RP servers",
+    title: "Pavel Dounar — games, servers, web",
     description:
-      "Node.js and TypeScript for RAGE MP and FiveM: the server never trusts the client, money cannot be duplicated, messages get through over RabbitMQ. A portfolio built as a night city.",
-    ogTagline: "Backend for GTA 5 RP servers: Node.js, TypeScript, MariaDB, RabbitMQ",
+      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 16 public projects, 464 tests in CI.",
+    ogTagline: "GTA5 RP servers, games, websites and apps",
   },
   ui: {
-    skip: "Skip to content",
+    skip: "Skip to menu",
     languageLabel: "Interface language",
     languageSwitchTo: "Switch to {name}",
     sceneLabel:
-      "A night city where every district is one of the projects: the server tower, the RabbitMQ depot, the Discord bot's radio tower, the bank vault and the construction site.",
-    staticAlt:
-      "Procedural night city with the server tower, depot, radio tower, vault and construction site",
-    status: { online: "ONLINE", services: "4 services", ci: "CI" },
-    cv: "CV",
-    cvUrl: "/cv/Pavel_Dounar_CV_EN.pdf",
-    loading: {
-      title: "Loading the city",
-      tipLabel: "Tip",
-      tips: [
-        "The server never trusts the client: every event passes a rate limit and a type and range check.",
-        "Transfers run in a transaction with SELECT … FOR UPDATE, rows locked in ascending id order. That is why money does not dupe.",
-        "Every balance change is written to money_transactions, and the server regularly reconciles the ledger with balances.",
-        "A malformed message neither crashes the bot nor gets lost: it goes to the dead-letters queue.",
-        "Redelivery does not open a second ticket: the handlers are idempotent.",
-        "The game runs without the bot: if RabbitMQ is down, publishing returns false and gameplay goes on.",
-        "oxmysql swallows an exception inside startTransaction. The adapter tells it apart from a business refusal.",
-        "Menyoo stores model hashes as uint32, while FiveM and RAGE MP expect int32.",
-      ],
-    },
-    controls: "Scroll to fly · 1–7 or ← → for districts · Esc hides panels",
-    mapLabel: "City map",
-    mapJump: "Fly to: {name}",
-    hidePanels: "Hide panels (Esc)",
-    showPanels: "Show panels",
-    floor: "Floors {from}–{to}",
-    underground: "Foundations · MariaDB 11.4",
-    source: "Code on GitHub",
-    tests: "Tests in CI",
-    unit: "unit",
-    integration: "integration",
-    total: "tests",
-    tech: "Stack",
-    districtNav: "City districts",
+      "Scene: a mountain valley at sunset with a floating server crystal, four shards for the project categories nearby and a constellation of skills in the sky.",
+    staticAlt: "A valley at sunset with a floating crystal and four category shards",
+    brand: "PAVEL DOUNAR · DEVELOPER",
+    hire: "Open to offers",
+    menuLabel: "Main menu",
+    keys: { select: "select", open: "open", back: "back" },
+    status: { passing: "passing", tests: "464 tests" },
+    close: "ESC",
+    closeWindow: "Close",
+    category: "CATEGORY",
+    demo: "Demo ↗",
+    code: "Code",
+    projectForms: { one: "project", few: "projects", many: "projects" },
+    testForms: { one: "test", few: "tests", many: "tests" },
   },
-  districts: {
-    intro: { zone: "City", sub: "entry", key: "1" },
-    server: { zone: "Downtown", sub: "ragemp-rp-server", key: "2" },
-    depot: { zone: "Depot", sub: "RabbitMQ", key: "3" },
-    antenna: { zone: "Radio tower", sub: "ragemp-discord-bridge", key: "4" },
-    bank: { zone: "Vault", sub: "fivem-rp-economy", key: "5" },
-    construction: { zone: "Construction site", sub: "menyoo-map-converter", key: "6" },
-    overview: { zone: "Above the city", sub: "contacts", key: "7" },
-  },
-  intro: {
+  hero: {
     name: "Pavel Dounar",
-    role: "Backend developer for GTA 5 RP servers",
-    line: "Node.js and TypeScript for RAGE MP and FiveM. This city is built from my projects: the game server lives in the tower, RabbitMQ messages drive the streets, and the Discord bot, the vault and the construction site sit on the outskirts.",
-    routeTitle: "Route",
-    scrollHint: "Scroll down and the camera flies through the city",
+    accent: "games, servers, web",
+    lead: "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL.",
   },
-  server: {
-    repo: "ragemp-rp-server",
-    title: "A server that does not trust the client",
-    lead: "A roleplay server for RAGE MP. Money, items, job pay and sentences are decided by the server; the client only sends intent.",
-    systemsTitle: "Tower floors",
-    systems: ["Login", "Character", "Inventory", "Courier", "Bank", "Admin", "Jail", "Anticheat"],
-    highlights: [
-      "Every onRemote passes a per-player rate limit and a check of argument count, types and ranges. An invalid call is logged as a modified client.",
-      "Transfers run in transactions with SELECT … FOR UPDATE in ascending id order, and every balance change goes to the money_transactions ledger.",
-      "Layers events → service → repository: business logic does not know about mp and is tested without the game; SQL lives in Kysely repositories.",
-    ],
-    tech: [
-      "Node.js 14",
-      "TypeScript",
-      "MariaDB 11.4",
-      "Kysely",
-      "Redis 7.4",
-      "RabbitMQ",
-      "Vue 3 (CEF)",
-    ],
-    tests: { unit: 238, integration: 44 },
-    github: `${GH}/ragemp-rp-server`,
-    foundation: { tables: TABLES },
-  },
-  depot: {
-    title: "The depot: every vehicle is a message",
-    lead: "The server and the Discord bot talk over RabbitMQ. A message leaves the tower, waits in the queue, the gate checks its schema and acknowledges delivery. A malformed one is towed to the dead-letters lot.",
-    from: "ragemp-rp-server",
-    to: "ragemp-discord-bridge",
-    topicsOut: ["report.created", "alert.raised", "admin.action", "link.requested"],
-    topicsIn: ["report.reply", "report.closed", "link.confirmed"],
-    legend: {
-      pending: "in transit and queued",
-      acked: "ack after full processing",
-      dead: "failed the schema → dead-letters",
+  menu: { projects: "Projects", skills: "Skills", about: "About", contact: "Contact" },
+  preview: {
+    projects: {
+      mode: "MODE 01",
+      text: "Four categories: GTA5 RP servers, games, websites and apps. Open any of them and a window with the projects pops up.",
+      chips: ["16 projects", "4 categories"],
     },
-    highlights: [
-      "At-least-once delivery: ack only after processing, publisher confirms on send.",
-      "The game does not depend on the bot: without AMQP_URL the bridge is off; with RabbitMQ down, publish returns false.",
-    ],
-    adminNote: "Sanctions from the NestJS web panel arrive in the same game.inbox queue:",
-    adminRepo: "ragemp-admin-panel",
-    honest: "Street traffic visualises the protocol; it is not live data.",
+    skills: {
+      mode: "MODE 02",
+      text: "A skill tree: language, game platforms, data and infrastructure. Only what is in real code.",
+      chips: ["17 skills", "464 tests"],
+    },
+    about: {
+      mode: "MODE 03",
+      text: "A student at Politechnika Wrocławska. I build the part of a game the player never sees but always feels.",
+      chips: ["Wrocław", "EN B2+"],
+    },
+    contact: {
+      mode: "MODE 04",
+      text: "Telegram, email, GitHub and a PDF CV. Open to internships and jobs.",
+      chips: ["Telegram", "GitHub", "CV"],
+    },
   },
-  antenna: {
-    repo: "ragemp-discord-bridge",
-    title: "Radio tower: game ⇄ Discord",
-    lead: "A Discord bot for an RP server. A player types /report, an admin answers in Discord, the reply goes back into the game. Plus ticket stats, anticheat feeds and account linking.",
-    highlights: [
-      "Idempotency: redelivery does not create a second ticket, a second feed post or a second link.",
-      "Races are closed in SQL: two admins cannot claim one ticket, a link code is single-use via a conditional UPDATE.",
-      "Everything incoming is validated with zod schemas; Discord mentions are disabled and names are escaped.",
-    ],
-    tech: ["TypeScript", "discord.js", "RabbitMQ", "MariaDB", "Kysely", "zod"],
-    tests: { unit: 79, integration: 27 },
-    github: `${GH}/ragemp-discord-bridge`,
+  projects: {
+    sub: "Pick a category or click a shard in the world",
+    categories: categories([
+      {
+        key: "GTA5 RP",
+        title: "GTA5 RP servers",
+        sub: "RAGE MP and FiveM: server, economy, admin panel, Discord and tooling",
+        projects: [
+          [
+            "RP server on RAGE MP",
+            "A roleplay server in TypeScript: a dupe-proof economy, server-side anti-cheat, a Vue UI, tests against a real MariaDB.",
+          ],
+          [
+            "FiveM economy",
+            "Cash, bank, items and transfers without dupes via oxmysql, with exports for Lua scripts.",
+          ],
+          [
+            "Discord bridge",
+            "A bot for an RP server: reports, ticket stats, anti-cheat feeds and account linking over RabbitMQ.",
+          ],
+          [
+            "Admin panel",
+            "A web admin panel for the RP server on top of the same database and queues.",
+          ],
+          [
+            "Menyoo map converter",
+            "A CLI that turns Menyoo maps (XML) into FiveM resources, RAGE MP scripts and JSON.",
+          ],
+        ],
+      },
+      {
+        key: "GAMES",
+        title: "Game development",
+        sub: "Real-time multiplayer and simulations",
+        projects: [
+          [
+            "Swarm Arena · server",
+            "Server for a real-time multiplayer arena: an authoritative tick 20 times a second, WebSocket.",
+          ],
+          [
+            "Swarm Arena · client",
+            "The arena client in Canvas and plain JS, connected to the server over WebSocket.",
+          ],
+          [
+            "evosim",
+            "An artificial life simulator: creatures with neural networks evolve by natural selection.",
+          ],
+        ],
+      },
+      {
+        key: "WEBSITES",
+        title: "Websites",
+        sub: "Landing pages and stores, all of them live",
+        projects: [
+          ["Coffee shop", "Website for a European specialty coffee brand."],
+          [
+            "Aether Agency",
+            "Landing page for a creative agency: scroll animations, a price calculator, case studies.",
+          ],
+          ["NexusPC", "Prototype of a PC parts store: catalog filters, product pages, a cart."],
+        ],
+      },
+      {
+        key: "APPS",
+        title: "Apps and tools",
+        sub: "Web apps, desktop and CLI",
+        projects: [
+          [
+            "SkillForge",
+            "A platform for learning roadmaps: dependent milestones, automatic progress, public roadmaps.",
+          ],
+          [
+            "StatusForge",
+            "A status page for services: cron checks in GitHub Actions, git instead of a database, no server.",
+          ],
+          [
+            "DevFlow Studio",
+            "A desktop app for tasks, notes and snippets with full-text search and app-wide undo/redo.",
+          ],
+          [
+            "envcheck",
+            "A CLI that checks environment variables against a schema before the error shows up in production.",
+          ],
+          ["ContextGuard", "A CLI for auditing Claude Code token usage and cost locally."],
+        ],
+      },
+    ]),
   },
-  bank: {
-    repo: "fivem-rp-economy",
-    title: "A vault you cannot dupe",
-    lead: "A FiveM economy resource in TypeScript: cash, bank, items and player-to-player transfers. Called from Lua through exports, not tied to ESX or QBCore.",
-    highlights: [
-      "One transaction per operation, rows locked in a deterministic order. Tests run 20 simultaneous transfers and opposite transfers without deadlock.",
-      "The schema is the last line of defence: INT UNSIGNED, a CHECK on stack size, foreign keys.",
-      "Found an oxmysql pitfall: an exception inside startTransaction is swallowed and looks like a business refusal. The adapter tells them apart.",
+  skills: {
+    sub: "A skill tree. The level shows how much each one is used in real projects",
+    branches: branches(["LANGUAGE", "GAME PLATFORMS", "DATA", "MORE", "INFRASTRUCTURE"]),
+    achievements: [
+      { value: "464", label: "tests passing in CI" },
+      { value: "16", label: "public projects" },
+      { value: "2", label: "multiplayer platforms" },
+      { value: "B2+", label: "English" },
     ],
-    tech: ["TypeScript", "oxmysql", "Lua exports", "MariaDB 11.4"],
-    tests: { unit: 35, integration: 17 },
-    github: `${GH}/fivem-rp-economy`,
-    ledger: LEDGER,
   },
-  construction: {
-    repo: "menyoo-map-converter",
-    title: "Built from a Menyoo blueprint",
-    lead: "A CLI that turns Menyoo maps (SpoonerPlacements XML) into ready code: a FiveM resource, a RAGE MP server script or JSON.",
-    highlights: [
-      "One input, three outputs. Generators are pure functions that return file contents, so they are tested without touching the disk.",
-      "The Menyoo format was worked out from its source and documented, including the uint32 to int32 hash conversion.",
-      "Honest limits: peds, vehicles and attachments are not carried over, and the CLI warns with the Placement number.",
+  about: {
+    sub: "Wrocław, Poland",
+    paragraphs: [
+      "I'm a second-year Technical Computer Science student at Politechnika Wrocławska. I build the server side of games: the part the player never sees, but the reason their money doesn't vanish and the server doesn't go down at peak online.",
+      "I like game rules that live on the server rather than the client, a test for every operation, and a reason behind every decision that I can explain.",
     ],
-    tech: ["TypeScript", "Node.js", "XML", "CLI"],
-    tests: { total: 24 },
-    github: `${GH}/menyoo-map-converter`,
-    blueprint: BLUEPRINT,
   },
-  overview: {
-    title: "Above the city",
-    about:
-      "I am Pavel Dounar, a backend developer in Node.js and TypeScript. I build the server side of GTA 5 RP on RAGE MP and FiveM. I study Technical Computer Science at Politechnika Wrocławska, speak English at B2+ and have done freelance web work.",
-    stackTitle: "Street directory",
-    stack: [
-      {
-        label: "Languages",
-        items: ["TypeScript", "Node.js", "SQL", "Lua (exports)", "Rust", "C++20"],
-      },
-      { label: "Backend", items: ["NestJS", "Kysely", "zod", "discord.js", "JWT"] },
-      { label: "Data and queues", items: ["MariaDB", "mysql2", "oxmysql", "Redis", "RabbitMQ"] },
-      {
-        label: "GTA MP and UI",
-        items: ["RAGE MP API", "FiveM", "Vue 3 (CEF)", "Next.js", "React"],
-      },
-      {
-        label: "Quality",
-        items: ["Vitest", "Docker Compose", "GitHub Actions", "ESLint, Prettier", "Linux"],
-      },
-    ],
-    othersTitle: "Other addresses",
-    others: [
-      {
-        name: "ragemp-admin-panel",
-        description:
-          "Admin web panel over the server database: player search, sanctions over RabbitMQ, economy dashboard.",
-        tech: "NestJS, Vue 3, Kysely",
-        url: URL.admin,
-      },
-      {
-        name: "swarm-arena-server",
-        description: "Real-time arena game server: WebSocket, authoritative 20 Hz tick.",
-        tech: "Rust, axum",
-        url: URL.arenaServer,
-      },
-      {
-        name: "swarm-arena-client",
-        description: "SwarmArena client on canvas and vanilla JS.",
-        tech: "JavaScript, Canvas",
-        url: URL.arenaClient,
-      },
-      {
-        name: "statusforge",
-        description: "Status page: cron pings from GitHub Actions, git as the datastore.",
-        tech: "JavaScript, GitHub Actions",
-        url: URL.statusforge,
-      },
-      {
-        name: "envcheck",
-        description: "CLI that validates environment variables against a schema before deploy.",
-        tech: "Rust",
-        url: URL.envcheck,
-      },
-      {
-        name: "evosim",
-        description: "Artificial life simulator: neural-network creatures evolve.",
-        tech: "Rust, WASM, React",
-        url: URL.evosim,
-      },
-      {
-        name: "skillforge",
-        description: "Learning roadmaps with dependent milestones.",
-        tech: "TypeScript",
-        url: URL.skillforge,
-      },
-      {
-        name: "devflow-studio",
-        description: "Desktop app: tasks, notes and snippets with full-text search.",
-        tech: "C++20, Qt 6",
-        url: URL.devflow,
-      },
-      {
-        name: "cafe-website",
-        description: "Coffee brand website, freelance.",
-        tech: "React 19, Vite",
-        url: URL.cafe,
-      },
-    ],
-    contactTitle: "Get in touch",
-    contactText:
-      "Telegram is the fastest way to reach me. If your project needs a Node.js and TypeScript backend developer, write to me.",
-    cvRu: "CV in Russian (PDF)",
-    cvEn: "CV in English (PDF)",
-    email: "Email",
-  },
-  signs: {
-    name: "PAVEL DOUNAR",
-    role: "BACKEND · NODE.JS · TYPESCRIPT",
-    server: "SERVER",
-    depot: "DEPOT",
-    antenna: "RADIO TOWER",
-    bank: "VAULT",
-    construction: "SITE",
-    foundation: "MariaDB 11.4",
-    deadLetter: "DEAD LETTERS",
-    heroTag: "report.created",
+  contact: {
+    sub: "Telegram is the fastest way to reach me",
+    links: contactLinks("Email", "CV", "/cv/Pavel_Dounar_CV_EN.pdf"),
   },
 };
 
@@ -614,4 +515,8 @@ const CONTENT: Record<Locale, Content> = { ru, en };
 
 export function getContent(locale: Locale): Content {
   return CONTENT[locale];
+}
+
+export function repoUrl(repo: string): string {
+  return `${GITHUB_URL}/${repo}`;
 }

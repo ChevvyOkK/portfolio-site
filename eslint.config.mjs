@@ -7,13 +7,6 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   prettierConfig,
-  {
-    // three.js scene code mutates GPU-side objects (materials, textures, instance
-    // buffers) inside useFrame by design; the React Compiler immutability rule
-    // does not apply to them.
-    files: ["components/city/**/*.tsx"],
-    rules: { "react-hooks/immutability": "off" },
-  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
