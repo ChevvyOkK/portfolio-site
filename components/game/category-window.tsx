@@ -90,6 +90,7 @@ export function CategoryWindow({
         aria-describedby="win-sub"
         tabIndex={-1}
         inert={!open}
+        aria-hidden={!open || undefined}
         onKeyDown={onKeyDown}
       >
         <header className="win-bar">
