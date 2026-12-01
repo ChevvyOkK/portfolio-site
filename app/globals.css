@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #0a0d10;
-  --color-panel: #10151a;
-  --color-line: #27303a;
-  --color-fg: #e9e7e0;
-  --color-muted: #9ba5ae;
+  --color-ink: #07090d;
+  --color-panel: #0e131b;
+  --color-line: #1e293b;
+  --color-fg: #f2f0e9;
+  --color-muted: #94a3b8;
   --color-amber: #ffb224;
-  --color-teal: #4fd1c5;
+  --color-teal: #3be8c6;
   --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space), var(--font-plex), ui-sans-serif, sans-serif;
   --font-mono: var(--font-jb), ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
@@ -18,7 +19,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: 5rem;
   background: var(--color-ink);
 }
 
@@ -29,6 +30,9 @@ body {
   font-size: 1rem;
   line-height: 1.6;
   overflow-x: clip;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 178, 36, 0.08), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 85% 30%, rgba(59, 232, 198, 0.06), transparent 60%);
 }
 
 ::selection {
@@ -47,8 +51,36 @@ body {
   }
 }
 
-/* Faint scanline texture over the whole page: pure CSS, no assets */
+/* Subtle dot-grid atmospheric texture without external assets */
 .grain {
-  background-image: linear-gradient(rgb(255 255 255 / 0.018) 1px, transparent 1px);
-  background-size: 100% 4px;
+  background-image:
+    radial-gradient(rgba(148, 163, 184, 0.09) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+  background-size:
+    28px 28px,
+    100% 4px;
+}
+
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 178, 36, 0.11),
+    rgba(59, 232, 198, 0.04) 45%,
+    transparent 75%
+  );
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
 }

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { PipelineStage } from "@/components/scene/pipeline-stage";
+import { DupeLab } from "@/components/sections/dupe-lab";
 import { Contact, Craft, OtherProjects, Stack } from "@/components/sections/info";
 import { Projects } from "@/components/sections/projects";
 import { getContent } from "@/content/site";
@@ -27,6 +28,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
       />
       <PipelineStage />
+      <DupeLab content={content} />
       <Projects content={content} />
       <OtherProjects content={content} />
       <Craft content={content} />

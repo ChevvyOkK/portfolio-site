@@ -5,9 +5,10 @@ import { LOCALES } from "@/lib/i18n";
 describe.each(LOCALES)("content (%s)", (locale) => {
   const content = getContent(locale);
 
-  it("lists the four featured projects, each with GitHub link and 3 highlights", () => {
+  it("lists the five featured GTA RP projects, each with GitHub link and 3 highlights", () => {
     expect(content.featured.items.map((p) => p.slug)).toEqual([
       "ragemp-rp-server",
+      "ragemp-admin-panel",
       "ragemp-discord-bridge",
       "fivem-rp-economy",
       "menyoo-map-converter",

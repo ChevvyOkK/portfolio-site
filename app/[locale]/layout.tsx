@@ -1,13 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { IBM_Plex_Sans, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "../globals.css";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { getContent } from "@/content/site";
 import { HTML_LANG, isLocale, LOCALES, OG_LOCALE } from "@/lib/i18n";
 import { localeAlternates, SITE_URL } from "@/lib/site";
+
+const space = Space_Grotesk({
+  variable: "--font-space",
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  display: "swap",
+});
 
 const plex = IBM_Plex_Sans({
   variable: "--font-plex",
@@ -23,13 +31,12 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-export const viewport: Viewport = { themeColor: "#0a0d10", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#07090d", colorScheme: "dark" };
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
 
-/** Only `ru` and `en` exist: anything else is a 404 instead of an on-demand render. */
 export const dynamicParams = false;
 
 export async function generateMetadata({
@@ -71,7 +78,8 @@ export default async function LocaleLayout({
   return (
     <html
       lang={HTML_LANG[locale]}
-      className={`${plex.variable} ${jetbrains.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${space.variable} ${plex.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <body className="grain flex min-h-full flex-col">
         <a
@@ -82,6 +90,7 @@ export default async function LocaleLayout({
         </a>
         <LocaleProvider locale={locale} content={content}>
           <Header content={content} />
+          <ScrollProgress />
           <main id="main-content" className="flex-1">
             {children}
           </main>
