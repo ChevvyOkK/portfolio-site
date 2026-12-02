@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+// These tests cover the menu and windows, not the scene: the still frame keeps a
+// GPU-less CI runner from spending its CPU on WebGL and timing out the clicks.
 test.beforeEach(async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("/en?static");
 });
 
 test("the menu follows the keyboard and Escape goes back", async ({ page }) => {
