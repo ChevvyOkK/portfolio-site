@@ -133,6 +133,7 @@ const PROJECTS: ProjectBase[][] = [
       tags: ["TypeScript", "Fastify", "PostgreSQL", "RabbitMQ", "Next.js"],
       tests: [199, 150, 2],
     },
+    { repo: "miniscript", tags: ["C++20", "CMake", "Bytecode VM", "GC"], tests: [94] },
   ],
 ];
 
@@ -201,7 +202,7 @@ const ru: Content = {
   meta: {
     title: "Павел Довнар — игры, серверы, веб",
     description:
-      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 22 открытых проекта, 1120 тестов в CI.",
+      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 23 открытых проекта, 1214 тестов в CI.",
     ogTagline: "Серверы GTA5 RP, игры, сайты и приложения",
   },
   ui: {
@@ -215,7 +216,7 @@ const ru: Content = {
     hire: "Открыт к предложениям",
     menuLabel: "Главное меню",
     keys: { select: "выбор", open: "открыть", back: "назад" },
-    status: { passing: "passing", tests: "1120 тестов" },
+    status: { passing: "passing", tests: "1214 тестов" },
     close: "ESC",
     closeWindow: "Закрыть",
     category: "КАТЕГОРИЯ",
@@ -234,12 +235,12 @@ const ru: Content = {
     projects: {
       mode: "РЕЖИМ 01",
       text: "Четыре категории: серверы GTA5 RP, игры, сайты и приложения. Открой любую, и всплывёт окно с проектами.",
-      chips: ["22 проекта", "4 категории"],
+      chips: ["23 проекта", "4 категории"],
     },
     skills: {
       mode: "РЕЖИМ 02",
       text: "Дерево прокачки: язык, игровые платформы, данные и инфраструктура. Только то, что есть в реальном коде.",
-      chips: ["17 навыков", "1120 тестов"],
+      chips: ["17 навыков", "1214 тестов"],
     },
     about: {
       mode: "РЕЖИМ 03",
@@ -360,6 +361,10 @@ const ru: Content = {
             "HookFlow",
             "Платформа надёжной доставки webhooks: transactional outbox, подпись HMAC, ретраи через TTL-очереди RabbitMQ, защита от SSRF, дашборд на Next.js и E2E в CI.",
           ],
+          [
+            "MiniScript",
+            "Язык программирования на C++20: лексер, парсер с восстановлением после ошибок, tree-walking интерпретатор и компилятор в байткод со стековой VM, замыканиями и собственным mark-and-sweep сборщиком мусора. В CI: три компилятора, санитайзеры, режим GC-стресса и бенчмарки VM против дерева.",
+          ],
         ],
       },
     ]),
@@ -368,8 +373,8 @@ const ru: Content = {
     sub: "Дерево прокачки. Уровень — сколько это использовано в реальных проектах",
     branches: branches(["ЯЗЫК", "ИГРОВЫЕ ПЛАТФОРМЫ", "ДАННЫЕ", "ЕЩЁ", "ИНФРАСТРУКТУРА"]),
     achievements: [
-      { value: "1120", label: "тестов проходят в CI" },
-      { value: "22", label: "открытых проекта" },
+      { value: "1214", label: "тестов проходят в CI" },
+      { value: "23", label: "открытых проекта" },
       { value: "2", label: "мультиплеерные платформы" },
       { value: "B2+", label: "английский" },
     ],
@@ -391,7 +396,7 @@ const en: Content = {
   meta: {
     title: "Pavel Dounar — games, servers, web",
     description:
-      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 22 public projects, 1120 tests in CI.",
+      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 23 public projects, 1214 tests in CI.",
     ogTagline: "GTA5 RP servers, games, websites and apps",
   },
   ui: {
@@ -405,7 +410,7 @@ const en: Content = {
     hire: "Open to offers",
     menuLabel: "Main menu",
     keys: { select: "select", open: "open", back: "back" },
-    status: { passing: "passing", tests: "1120 tests" },
+    status: { passing: "passing", tests: "1214 tests" },
     close: "ESC",
     closeWindow: "Close",
     category: "CATEGORY",
@@ -424,12 +429,12 @@ const en: Content = {
     projects: {
       mode: "MODE 01",
       text: "Four categories: GTA5 RP servers, games, websites and apps. Open any of them and a window with the projects pops up.",
-      chips: ["22 projects", "4 categories"],
+      chips: ["23 projects", "4 categories"],
     },
     skills: {
       mode: "MODE 02",
       text: "A skill tree: language, game platforms, data and infrastructure. Only what is in real code.",
-      chips: ["17 skills", "1120 tests"],
+      chips: ["17 skills", "1214 tests"],
     },
     about: {
       mode: "MODE 03",
@@ -550,6 +555,10 @@ const en: Content = {
             "HookFlow",
             "A reliable webhook delivery platform: transactional outbox, HMAC signatures, retries through RabbitMQ TTL queues, SSRF protection, a Next.js dashboard and E2E in CI.",
           ],
+          [
+            "MiniScript",
+            "A programming language in C++20: a lexer, a parser with error recovery, a tree-walking interpreter and a bytecode compiler with a stack VM, closures and its own mark-and-sweep garbage collector. CI runs three compilers, sanitizers, a GC stress mode and VM-versus-tree benchmarks.",
+          ],
         ],
       },
     ]),
@@ -558,8 +567,8 @@ const en: Content = {
     sub: "A skill tree. The level shows how much each one is used in real projects",
     branches: branches(["LANGUAGE", "GAME PLATFORMS", "DATA", "MORE", "INFRASTRUCTURE"]),
     achievements: [
-      { value: "1120", label: "tests passing in CI" },
-      { value: "22", label: "public projects" },
+      { value: "1214", label: "tests passing in CI" },
+      { value: "23", label: "public projects" },
       { value: "2", label: "multiplayer platforms" },
       { value: "B2+", label: "English" },
     ],

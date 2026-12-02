@@ -7,12 +7,12 @@ describe("site content", () => {
   const ru = getContent("ru");
   const en = getContent("en");
 
-  it("lists the same 22 projects in both languages", () => {
+  it("lists the same 23 projects in both languages", () => {
     const repos = (locale: (typeof LOCALES)[number]) =>
       getContent(locale).projects.categories.flatMap((c) => c.projects.map((p) => p.repo));
-    expect(repos("ru")).toHaveLength(22);
+    expect(repos("ru")).toHaveLength(23);
     expect(repos("en")).toEqual(repos("ru"));
-    expect(new Set(repos("ru")).size).toBe(22);
+    expect(new Set(repos("ru")).size).toBe(23);
   });
 
   it("points every project at a ChevvyOkK repository", () => {
