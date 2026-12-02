@@ -20,9 +20,9 @@ export const FEATURED_REPOS = [
   "hookflow",
   "ragemp-rp-server",
   "miniscript",
+  "swarm-arena-netcode",
   "fivem-rp-inventory",
   "ragemp-discord-bridge",
-  "rp-loadtest",
 ] as const;
 
 export type Project = {
@@ -174,6 +174,12 @@ const PROJECTS: ProjectBase[][] = [
       tags: ["TypeScript", "Canvas", "Vite", "WebAudio"],
       tests: [57],
     },
+    {
+      repo: "swarm-arena-netcode",
+      areas: ["systems", "networking", "gamedev"],
+      tags: ["C++20", "UDP", "CMake", "lock-free"],
+      tests: [24, 7],
+    },
   ],
   [
     {
@@ -302,7 +308,7 @@ const ru: Content = {
   meta: {
     title: "Павел Довнар — игры, серверы, веб",
     description:
-      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 23 открытых проекта, 1321 тест в CI.",
+      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 24 открытых проекта, 1352 теста в CI.",
     ogTagline: "Серверы GTA5 RP, игры, сайты и приложения",
   },
   ui: {
@@ -316,7 +322,7 @@ const ru: Content = {
     hire: "Открыт к предложениям",
     menuLabel: "Главное меню",
     keys: { select: "выбор", open: "открыть", back: "назад" },
-    status: { passing: "passing", tests: "1321 тест" },
+    status: { passing: "passing", tests: "1352 теста" },
     close: "ESC",
     closeWindow: "Закрыть",
     category: "КАТЕГОРИЯ",
@@ -329,7 +335,7 @@ const ru: Content = {
   projectsPage: {
     title: "Все проекты — Павел Довнар",
     description:
-      "23 открытых проекта: серверы GTA5 RP, HookFlow, MiniScript, игры и сайты. Фильтры по направлениям, тесты в CI, ссылки на GitHub и демо.",
+      "24 открытых проекта: серверы GTA5 RP, HookFlow, MiniScript, сетевой код на C++, игры и сайты. Фильтры по направлениям, тесты в CI, ссылки на GitHub и демо.",
     role: "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, C++.",
     back: "← 3D-меню",
     featured: "Главное",
@@ -357,12 +363,12 @@ const ru: Content = {
     projects: {
       mode: "РЕЖИМ 01",
       text: "Четыре категории: серверы GTA5 RP, игры, сайты и приложения. Открой любую, и всплывёт окно с проектами.",
-      chips: ["23 проекта", "4 категории"],
+      chips: ["24 проекта", "4 категории"],
     },
     skills: {
       mode: "РЕЖИМ 02",
       text: "Дерево прокачки: язык, игровые платформы, данные и инфраструктура. Только то, что есть в реальном коде.",
-      chips: ["17 навыков", "1321 тест"],
+      chips: ["17 навыков", "1352 теста"],
     },
     about: {
       mode: "РЕЖИМ 03",
@@ -435,6 +441,10 @@ const ru: Content = {
             "Glowshard",
             "Браузерный рогалик: волны врагов, босс, апгрейды, ежедневный забег по общему сиду. Детерминированная симуляция с тестами.",
           ],
+          [
+            "SwarmArena 2.0 · сетевой код",
+            "Авторитарный сервер на C++20 поверх UDP: свой протокол с подтверждениями, предсказание и сверка на клиенте, интерполяция, компенсация лага. Тесты при 20% потерь, 500 ботов — тик p99 3.6 мс.",
+          ],
         ],
       },
       {
@@ -495,8 +505,8 @@ const ru: Content = {
     sub: "Дерево прокачки. Уровень — сколько это использовано в реальных проектах",
     branches: branches(["ЯЗЫК", "ИГРОВЫЕ ПЛАТФОРМЫ", "ДАННЫЕ", "ЕЩЁ", "ИНФРАСТРУКТУРА"]),
     achievements: [
-      { value: "1321", label: "тест проходит в CI" },
-      { value: "23", label: "открытых проекта" },
+      { value: "1352", label: "теста проходят в CI" },
+      { value: "24", label: "открытых проекта" },
       { value: "2", label: "мультиплеерные платформы" },
       { value: "B2+", label: "английский" },
     ],
@@ -518,7 +528,7 @@ const en: Content = {
   meta: {
     title: "Pavel Dounar — games, servers, web",
     description:
-      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 23 public projects, 1321 tests in CI.",
+      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 24 public projects, 1352 tests in CI.",
     ogTagline: "GTA5 RP servers, games, websites and apps",
   },
   ui: {
@@ -532,7 +542,7 @@ const en: Content = {
     hire: "Open to offers",
     menuLabel: "Main menu",
     keys: { select: "select", open: "open", back: "back" },
-    status: { passing: "passing", tests: "1321 tests" },
+    status: { passing: "passing", tests: "1352 tests" },
     close: "ESC",
     closeWindow: "Close",
     category: "CATEGORY",
@@ -545,7 +555,7 @@ const en: Content = {
   projectsPage: {
     title: "All projects — Pavel Dounar",
     description:
-      "23 open-source projects: GTA5 RP servers, HookFlow, MiniScript, games and websites. Filter by area, with CI test counts and links to GitHub and demos.",
+      "24 open-source projects: GTA5 RP servers, HookFlow, MiniScript, C++ netcode, games and websites. Filter by area, with CI test counts and links to GitHub and demos.",
     role: "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, C++.",
     back: "← 3D menu",
     featured: "Featured",
@@ -573,12 +583,12 @@ const en: Content = {
     projects: {
       mode: "MODE 01",
       text: "Four categories: GTA5 RP servers, games, websites and apps. Open any of them and a window with the projects pops up.",
-      chips: ["23 projects", "4 categories"],
+      chips: ["24 projects", "4 categories"],
     },
     skills: {
       mode: "MODE 02",
       text: "A skill tree: language, game platforms, data and infrastructure. Only what is in real code.",
-      chips: ["17 skills", "1321 tests"],
+      chips: ["17 skills", "1352 tests"],
     },
     about: {
       mode: "MODE 03",
@@ -654,6 +664,10 @@ const en: Content = {
             "Glowshard",
             "A browser roguelite: enemy waves, a boss, upgrades and a daily run on a shared seed. Deterministic simulation with tests.",
           ],
+          [
+            "SwarmArena 2.0 · netcode",
+            "An authoritative C++20 server over UDP: own protocol with acks, client prediction and reconciliation, interpolation, lag compensation. Tested at 20% packet loss; 500 bots at 3.6 ms p99 tick.",
+          ],
         ],
       },
       {
@@ -711,8 +725,8 @@ const en: Content = {
     sub: "A skill tree. The level shows how much each one is used in real projects",
     branches: branches(["LANGUAGE", "GAME PLATFORMS", "DATA", "MORE", "INFRASTRUCTURE"]),
     achievements: [
-      { value: "1321", label: "tests passing in CI" },
-      { value: "23", label: "public projects" },
+      { value: "1352", label: "tests passing in CI" },
+      { value: "24", label: "public projects" },
       { value: "2", label: "multiplayer platforms" },
       { value: "B2+", label: "English" },
     ],

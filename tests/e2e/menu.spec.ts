@@ -56,7 +56,7 @@ test("every project links to its repository on GitHub", async ({ page }) => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   }
-  expect(repos).toHaveLength(23);
+  expect(repos).toHaveLength(24);
 });
 
 test("the contacts panel offers the CV in the page language", async ({ page }) => {
