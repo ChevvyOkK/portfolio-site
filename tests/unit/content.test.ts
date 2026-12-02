@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getContent, repoUrl } from "@/content/site";
+import { allProjects, AREAS, featuredProjects, getContent, repoUrl } from "@/content/site";
 import { LOCALES } from "@/lib/i18n";
 import { SKILL_LINKS, SKILL_STARS } from "@/lib/scene/constellation";
 
@@ -49,5 +49,33 @@ describe("site content", () => {
   it("links the CV in the matching language", () => {
     expect(ru.contact.links.at(-1)?.href).toBe("/cv/Pavel_Dounar_CV_RU.pdf");
     expect(en.contact.links.at(-1)?.href).toBe("/cv/Pavel_Dounar_CV_EN.pdf");
+  });
+
+  it("gives every project at least one valid area and a valid repository", () => {
+    for (const locale of LOCALES) {
+      for (const project of allProjects(locale)) {
+        expect(project.areas.length, project.repo).toBeGreaterThan(0);
+        for (const area of project.areas) expect(AREAS).toContain(area);
+        expect(repoUrl(project.repo)).toMatch(/^https:\/\/github\.com\/ChevvyOkK\/[\w-]+$/);
+      }
+    }
+  });
+
+  it("has projects in every area and the six featured ones in order", () => {
+    const projects = allProjects("en");
+    for (const area of AREAS) {
+      expect(
+        projects.some((p) => p.areas.includes(area)),
+        area,
+      ).toBe(true);
+    }
+    expect(featuredProjects("ru").map((p) => p.repo)).toEqual([
+      "hookflow",
+      "ragemp-rp-server",
+      "miniscript",
+      "fivem-rp-inventory",
+      "ragemp-discord-bridge",
+      "rp-loadtest",
+    ]);
   });
 });

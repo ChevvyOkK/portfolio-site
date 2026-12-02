@@ -4,10 +4,33 @@ import type { Locale, PluralForms } from "@/lib/i18n";
 export const SECTIONS = ["projects", "skills", "about", "contact"] as const;
 export type SectionId = (typeof SECTIONS)[number];
 
+export const AREAS = [
+  "backend",
+  "fullstack",
+  "systems",
+  "networking",
+  "gamedev",
+  "gtarp",
+  "web",
+] as const;
+export type Area = (typeof AREAS)[number];
+
+/** Strongest projects first: the order of the "Featured" row on /projects. */
+export const FEATURED_REPOS = [
+  "hookflow",
+  "ragemp-rp-server",
+  "miniscript",
+  "fivem-rp-inventory",
+  "ragemp-discord-bridge",
+  "rp-loadtest",
+] as const;
+
 export type Project = {
   name: string;
   description: string;
   tags: string[];
+  /** Areas of work the project belongs to, for the filters on /projects. */
+  areas: Area[];
   /** Repository name under github.com/ChevvyOkK. */
   repo: string;
   demo?: string;
@@ -46,6 +69,19 @@ export type Content = {
     code: string;
     projectForms: PluralForms;
     testForms: PluralForms;
+    allProjects: string;
+  };
+  projectsPage: {
+    title: string;
+    description: string;
+    role: string;
+    back: string;
+    featured: string;
+    all: string;
+    filterLabel: string;
+    allAreas: string;
+    areas: Record<Area, string>;
+    githubLabel: string;
   };
   hero: { name: string; accent: string; lead: string };
   menu: Record<SectionId, string>;
@@ -67,73 +103,136 @@ const PROJECTS: ProjectBase[][] = [
   [
     {
       repo: "ragemp-rp-server",
+      areas: ["backend", "gtarp"],
       tags: ["TypeScript", "Kysely", "Redis", "RabbitMQ"],
       tests: [244, 44],
     },
-    { repo: "fivem-rp-economy", tags: ["TypeScript", "oxmysql", "Lua"], tests: [35, 17] },
+    {
+      repo: "fivem-rp-economy",
+      areas: ["backend", "gtarp"],
+      tags: ["TypeScript", "oxmysql", "Lua"],
+      tests: [35, 17],
+    },
     {
       repo: "fivem-rp-inventory",
+      areas: ["backend", "fullstack", "gtarp"],
       tags: ["TypeScript", "oxmysql", "Vue 3", "Lua"],
       tests: [79, 38],
     },
-    { repo: "ragemp-discord-bridge", tags: ["discord.js", "RabbitMQ", "zod"], tests: [79, 27] },
-    { repo: "ragemp-admin-panel", tags: ["NestJS", "Kysely", "RabbitMQ", "Vue 3"] },
-    { repo: "menyoo-map-converter", tags: ["TypeScript", "Node.js", "XML"], tests: [24] },
-    { repo: "rp-loadtest", tags: ["TypeScript", "MariaDB", "Redis", "RabbitMQ"], tests: [39, 2] },
+    {
+      repo: "ragemp-discord-bridge",
+      areas: ["backend", "networking", "gtarp"],
+      tags: ["discord.js", "RabbitMQ", "zod"],
+      tests: [79, 27],
+    },
+    {
+      repo: "ragemp-admin-panel",
+      areas: ["fullstack", "backend", "gtarp"],
+      tags: ["NestJS", "Kysely", "RabbitMQ", "Vue 3"],
+    },
+    {
+      repo: "menyoo-map-converter",
+      areas: ["gtarp"],
+      tags: ["TypeScript", "Node.js", "XML"],
+      tests: [24],
+    },
+    {
+      repo: "rp-loadtest",
+      areas: ["backend", "networking", "gtarp"],
+      tags: ["TypeScript", "MariaDB", "Redis", "RabbitMQ"],
+      tests: [39, 2],
+    },
     {
       repo: "rp-anticheat-analytics",
+      areas: ["backend", "fullstack", "networking", "gtarp"],
       tags: ["Fastify", "RabbitMQ", "ClickHouse", "Vue 3"],
       tests: [49, 3],
     },
   ],
   [
-    { repo: "swarm-arena-server", tags: ["Rust", "axum", "WebSocket"] },
+    {
+      repo: "swarm-arena-server",
+      areas: ["systems", "networking", "gamedev", "backend"],
+      tags: ["Rust", "axum", "WebSocket"],
+    },
     {
       repo: "swarm-arena-client",
+      areas: ["networking", "gamedev", "web"],
       tags: ["JavaScript", "Canvas"],
       demo: "https://swarm-arena-client-am3r0wwh7-chevvy-okda.vercel.app",
     },
     {
       repo: "evosim",
+      areas: ["systems", "gamedev", "web"],
       tags: ["Rust", "WASM", "React"],
       demo: "https://evosim-chevvy-okda.vercel.app",
     },
-    { repo: "glowshard", tags: ["TypeScript", "Canvas", "Vite", "WebAudio"], tests: [57] },
+    {
+      repo: "glowshard",
+      areas: ["gamedev", "web"],
+      tags: ["TypeScript", "Canvas", "Vite", "WebAudio"],
+      tests: [57],
+    },
   ],
   [
     {
       repo: "cafe-website",
+      areas: ["web"],
       tags: ["React 19", "TypeScript", "Vite", "Tailwind 4"],
       demo: "https://cafe-website-psi-pied.vercel.app",
     },
     {
       repo: "aether-agency",
+      areas: ["web"],
       tags: ["HTML", "CSS", "JavaScript"],
       demo: "https://aether-agency-green.vercel.app",
     },
     {
       repo: "nexuspc",
+      areas: ["web"],
       tags: ["HTML", "CSS", "JavaScript"],
       demo: "https://nexuspc-kappa.vercel.app",
     },
   ],
   [
-    { repo: "skillforge", tags: ["TypeScript"], demo: "https://skillforge-rouge-six.vercel.app" },
+    {
+      repo: "skillforge",
+      areas: ["web"],
+      tags: ["TypeScript"],
+      demo: "https://skillforge-rouge-six.vercel.app",
+    },
     {
       repo: "statusforge",
+      areas: ["web"],
       tags: ["JavaScript", "GitHub Actions"],
       demo: "https://statusforge-one.vercel.app",
     },
-    { repo: "rp-server-manager", tags: ["Tauri 2", "Rust", "Vue 3"], tests: [32] },
-    { repo: "devflow-studio", tags: ["C++20", "Qt 6"] },
-    { repo: "envcheck", tags: ["Rust", "CLI"] },
-    { repo: "contextguard", tags: ["JavaScript", "CLI"], demo: "https://contextguard.tech/" },
+    {
+      repo: "rp-server-manager",
+      areas: ["systems", "fullstack", "gtarp"],
+      tags: ["Tauri 2", "Rust", "Vue 3"],
+      tests: [32],
+    },
+    { repo: "devflow-studio", areas: ["systems"], tags: ["C++20", "Qt 6"] },
+    { repo: "envcheck", areas: ["systems"], tags: ["Rust", "CLI"] },
+    {
+      repo: "contextguard",
+      areas: ["web"],
+      tags: ["JavaScript", "CLI"],
+      demo: "https://contextguard.tech/",
+    },
     {
       repo: "hookflow",
+      areas: ["backend", "fullstack", "networking"],
       tags: ["TypeScript", "Fastify", "PostgreSQL", "RabbitMQ", "Next.js"],
       tests: [199, 150, 2],
     },
-    { repo: "miniscript", tags: ["C++20", "CMake", "Bytecode VM", "GC"], tests: [94] },
+    {
+      repo: "miniscript",
+      areas: ["systems"],
+      tags: ["C++20", "CMake", "Bytecode VM", "GC"],
+      tests: [94],
+    },
   ],
 ];
 
@@ -224,6 +323,28 @@ const ru: Content = {
     code: "Код",
     projectForms: { one: "проект", few: "проекта", many: "проектов" },
     testForms: { one: "тест", few: "теста", many: "тестов" },
+    allProjects: "Все проекты →",
+  },
+  projectsPage: {
+    title: "Все проекты — Павел Довнар",
+    description:
+      "23 открытых проекта: серверы GTA5 RP, HookFlow, MiniScript, игры и сайты. Фильтры по направлениям, тесты в CI, ссылки на GitHub и демо.",
+    role: "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, C++.",
+    back: "← 3D-меню",
+    featured: "Главное",
+    all: "Все проекты",
+    filterLabel: "Направление",
+    allAreas: "Все",
+    areas: {
+      backend: "Backend",
+      fullstack: "Full-Stack",
+      systems: "Системное (C/C++/Rust)",
+      networking: "Сети и реальное время",
+      gamedev: "Разработка игр",
+      gtarp: "GTA RP",
+      web: "Веб",
+    },
+    githubLabel: "GitHub",
   },
   hero: {
     name: "Павел Довнар",
@@ -418,6 +539,28 @@ const en: Content = {
     code: "Code",
     projectForms: { one: "project", few: "projects", many: "projects" },
     testForms: { one: "test", few: "tests", many: "tests" },
+    allProjects: "All projects →",
+  },
+  projectsPage: {
+    title: "All projects — Pavel Dounar",
+    description:
+      "23 open-source projects: GTA5 RP servers, HookFlow, MiniScript, games and websites. Filter by area, with CI test counts and links to GitHub and demos.",
+    role: "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, C++.",
+    back: "← 3D menu",
+    featured: "Featured",
+    all: "All projects",
+    filterLabel: "Area",
+    allAreas: "All",
+    areas: {
+      backend: "Backend",
+      fullstack: "Full-Stack",
+      systems: "Systems (C/C++/Rust)",
+      networking: "Networking & Real-time",
+      gamedev: "Game Dev",
+      gtarp: "GTA RP",
+      web: "Web",
+    },
+    githubLabel: "GitHub",
   },
   hero: {
     name: "Pavel Dounar",
@@ -590,6 +733,20 @@ const CONTENT: Record<Locale, Content> = { ru, en };
 
 export function getContent(locale: Locale): Content {
   return CONTENT[locale];
+}
+
+/** Every project once, in category order. */
+export function allProjects(locale: Locale): Project[] {
+  return getContent(locale).projects.categories.flatMap((category) => category.projects);
+}
+
+export function featuredProjects(locale: Locale): Project[] {
+  const all = allProjects(locale);
+  return FEATURED_REPOS.map((repo) => {
+    const project = all.find((p) => p.repo === repo);
+    if (!project) throw new Error(`Featured project not found: ${repo}`);
+    return project;
+  });
 }
 
 export function repoUrl(repo: string): string {

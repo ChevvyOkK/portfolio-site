@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { CategoryWindow } from "@/components/game/category-window";
 import { panelId, Panels } from "@/components/game/panels";
@@ -7,6 +8,7 @@ import { Stage } from "@/components/game/stage";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useLocaleContext } from "@/components/i18n/locale-provider";
 import { SECTIONS } from "@/content/site";
+import { localePath } from "@/lib/i18n";
 import { countLabel } from "@/lib/labels";
 import { initialMenuState, type MenuAction, menuReducer } from "@/lib/menu-state";
 
@@ -92,9 +94,14 @@ export function GameMenu() {
             <i aria-hidden="true" />
             {ui.brand}
           </div>
-          <div className="hire">
-            <i aria-hidden="true" />
-            {ui.hire}
+          <div className="top-r">
+            <Link href={localePath(locale, "/projects")} className="all-btn">
+              {ui.allProjects}
+            </Link>
+            <div className="hire">
+              <i aria-hidden="true" />
+              {ui.hire}
+            </div>
           </div>
         </div>
 
@@ -118,6 +125,9 @@ export function GameMenu() {
               <span>{hero.accent}</span>
             </h1>
             <p>{hero.lead}</p>
+            <Link href={localePath(locale, "/projects")} className="cta">
+              {ui.allProjects}
+            </Link>
           </div>
           <nav aria-label={ui.menuLabel}>
             <ul className="menu" id="menu">

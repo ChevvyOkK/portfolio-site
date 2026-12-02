@@ -880,3 +880,269 @@ a {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ---------- home: link to the plain projects page ---------- */
+
+.top-r {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.topbar {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.all-btn,
+.cta {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid var(--acc);
+  border-radius: 999px;
+  padding: 9px 18px;
+  color: var(--acc);
+  background: rgba(10, 12, 20, 0.5);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.all-btn:hover {
+  background: var(--acc);
+  color: #1a1206;
+}
+.cta {
+  margin-top: 22px;
+  pointer-events: auto;
+  background: var(--acc);
+  color: #1a1206;
+}
+.cta:hover {
+  background: #ffc766;
+}
+
+/* ---------- /projects: a plain, scrollable page ---------- */
+
+html:has(.pg),
+html:has(.pg) body {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+  user-select: text;
+}
+.pg {
+  min-height: 100vh;
+  padding: 28px 18px 64px;
+  background:
+    radial-gradient(circle at 85% -5%, rgba(255, 140, 60, 0.16), transparent 45%),
+    linear-gradient(180deg, #0b0b1a 0%, #140f26 100%);
+}
+.pg > *,
+.pg main {
+  max-width: 1100px;
+  margin-inline: auto;
+}
+.pg-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font: 13px var(--mono);
+}
+.pg-back {
+  color: var(--dim);
+}
+.pg-back:hover {
+  color: var(--acc);
+}
+.pg .lang-switch {
+  opacity: 1;
+  color: var(--dim);
+}
+.pg .lang-switch [aria-current="true"] {
+  color: var(--acc);
+}
+.pg-head h1 {
+  margin-top: 28px;
+  font-weight: 800;
+  font-size: clamp(36px, 7vw, 72px);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.pg-head h1 span {
+  display: block;
+  color: var(--acc);
+}
+.pg-head p {
+  margin-top: 14px;
+  max-width: 560px;
+  color: var(--dim);
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 300;
+}
+.pg-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.pg-links a {
+  display: inline-block;
+  font: 13px var(--mono);
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.pg-links a:hover {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+.pg main {
+  margin-top: 40px;
+  outline: none;
+}
+.pg h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 36px 0 14px;
+}
+.pg main > section:first-child h2 {
+  margin-top: 0;
+}
+.pg-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  min-width: 0;
+}
+.card:hover {
+  border-color: rgba(255, 178, 63, 0.5);
+}
+.card h3 {
+  font-size: 19px;
+  font-weight: 700;
+}
+.card p {
+  flex: 1;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 300;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card .chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.card .chips li {
+  font: 11px var(--mono);
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: rgba(243, 239, 230, 0.75);
+}
+.card .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.card .acts a {
+  font: 12px var(--mono);
+  padding: 7px 11px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+.card .acts a:hover {
+  border-color: var(--acc);
+}
+.card .acts a.demo {
+  background: var(--acc);
+  color: #1a1206;
+  border-color: var(--acc);
+  font-weight: 700;
+}
+.card .acts em {
+  margin-left: auto;
+  font: 11px var(--mono);
+  color: rgba(243, 239, 230, 0.7);
+  font-style: normal;
+}
+.pg-filter {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.pg-filter legend {
+  font: 12px var(--mono);
+  color: var(--dim);
+  margin-bottom: 8px;
+}
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.pill input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.pill b {
+  font: 11px var(--mono);
+  color: var(--dim);
+}
+.pill:hover {
+  border-color: var(--acc);
+}
+.pill:has(input:checked) {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #1a1206;
+  font-weight: 700;
+}
+.pill:has(input:checked) b {
+  color: #1a1206;
+}
+.pill:has(input:focus-visible) {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+}
+/* Filtering without JavaScript: the checked radio hides cards outside its area. */
+.pg-all:has(input[value="backend"]:checked) .card:not([data-areas~="backend"]),
+.pg-all:has(input[value="fullstack"]:checked) .card:not([data-areas~="fullstack"]),
+.pg-all:has(input[value="systems"]:checked) .card:not([data-areas~="systems"]),
+.pg-all:has(input[value="networking"]:checked) .card:not([data-areas~="networking"]),
+.pg-all:has(input[value="gamedev"]:checked) .card:not([data-areas~="gamedev"]),
+.pg-all:has(input[value="gtarp"]:checked) .card:not([data-areas~="gtarp"]),
+.pg-all:has(input[value="web"]:checked) .card:not([data-areas~="web"]) {
+  display: none;
+}
