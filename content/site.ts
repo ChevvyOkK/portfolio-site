@@ -128,6 +128,11 @@ const PROJECTS: ProjectBase[][] = [
     { repo: "devflow-studio", tags: ["C++20", "Qt 6"] },
     { repo: "envcheck", tags: ["Rust", "CLI"] },
     { repo: "contextguard", tags: ["JavaScript", "CLI"], demo: "https://contextguard.tech/" },
+    {
+      repo: "hookflow",
+      tags: ["TypeScript", "Fastify", "PostgreSQL", "RabbitMQ", "Next.js"],
+      tests: [199, 150, 2],
+    },
   ],
 ];
 
@@ -196,7 +201,7 @@ const ru: Content = {
   meta: {
     title: "Павел Довнар — игры, серверы, веб",
     description:
-      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 21 открытый проект, 769 тестов в CI.",
+      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 22 открытых проекта, 1120 тестов в CI.",
     ogTagline: "Серверы GTA5 RP, игры, сайты и приложения",
   },
   ui: {
@@ -210,7 +215,7 @@ const ru: Content = {
     hire: "Открыт к предложениям",
     menuLabel: "Главное меню",
     keys: { select: "выбор", open: "открыть", back: "назад" },
-    status: { passing: "passing", tests: "769 тестов" },
+    status: { passing: "passing", tests: "1120 тестов" },
     close: "ESC",
     closeWindow: "Закрыть",
     category: "КАТЕГОРИЯ",
@@ -229,12 +234,12 @@ const ru: Content = {
     projects: {
       mode: "РЕЖИМ 01",
       text: "Четыре категории: серверы GTA5 RP, игры, сайты и приложения. Открой любую, и всплывёт окно с проектами.",
-      chips: ["21 проект", "4 категории"],
+      chips: ["22 проекта", "4 категории"],
     },
     skills: {
       mode: "РЕЖИМ 02",
       text: "Дерево прокачки: язык, игровые платформы, данные и инфраструктура. Только то, что есть в реальном коде.",
-      chips: ["17 навыков", "769 тестов"],
+      chips: ["17 навыков", "1120 тестов"],
     },
     about: {
       mode: "РЕЖИМ 03",
@@ -351,6 +356,10 @@ const ru: Content = {
             "CLI проверяет переменные окружения по схеме до того, как ошибка всплывёт в продакшене.",
           ],
           ["ContextGuard", "CLI для локального аудита расхода токенов и стоимости Claude Code."],
+          [
+            "HookFlow",
+            "Платформа надёжной доставки webhooks: transactional outbox, подпись HMAC, ретраи через TTL-очереди RabbitMQ, защита от SSRF, дашборд на Next.js и E2E в CI.",
+          ],
         ],
       },
     ]),
@@ -359,8 +368,8 @@ const ru: Content = {
     sub: "Дерево прокачки. Уровень — сколько это использовано в реальных проектах",
     branches: branches(["ЯЗЫК", "ИГРОВЫЕ ПЛАТФОРМЫ", "ДАННЫЕ", "ЕЩЁ", "ИНФРАСТРУКТУРА"]),
     achievements: [
-      { value: "769", label: "тестов проходят в CI" },
-      { value: "21", label: "открытый проект" },
+      { value: "1120", label: "тестов проходят в CI" },
+      { value: "22", label: "открытых проекта" },
       { value: "2", label: "мультиплеерные платформы" },
       { value: "B2+", label: "английский" },
     ],
@@ -382,7 +391,7 @@ const en: Content = {
   meta: {
     title: "Pavel Dounar — games, servers, web",
     description:
-      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 21 public projects, 769 tests in CI.",
+      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 22 public projects, 1120 tests in CI.",
     ogTagline: "GTA5 RP servers, games, websites and apps",
   },
   ui: {
@@ -396,7 +405,7 @@ const en: Content = {
     hire: "Open to offers",
     menuLabel: "Main menu",
     keys: { select: "select", open: "open", back: "back" },
-    status: { passing: "passing", tests: "769 tests" },
+    status: { passing: "passing", tests: "1120 tests" },
     close: "ESC",
     closeWindow: "Close",
     category: "CATEGORY",
@@ -415,12 +424,12 @@ const en: Content = {
     projects: {
       mode: "MODE 01",
       text: "Four categories: GTA5 RP servers, games, websites and apps. Open any of them and a window with the projects pops up.",
-      chips: ["21 projects", "4 categories"],
+      chips: ["22 projects", "4 categories"],
     },
     skills: {
       mode: "MODE 02",
       text: "A skill tree: language, game platforms, data and infrastructure. Only what is in real code.",
-      chips: ["17 skills", "769 tests"],
+      chips: ["17 skills", "1120 tests"],
     },
     about: {
       mode: "MODE 03",
@@ -537,6 +546,10 @@ const en: Content = {
             "A CLI that checks environment variables against a schema before the error shows up in production.",
           ],
           ["ContextGuard", "A CLI for auditing Claude Code token usage and cost locally."],
+          [
+            "HookFlow",
+            "A reliable webhook delivery platform: transactional outbox, HMAC signatures, retries through RabbitMQ TTL queues, SSRF protection, a Next.js dashboard and E2E in CI.",
+          ],
         ],
       },
     ]),
@@ -545,8 +558,8 @@ const en: Content = {
     sub: "A skill tree. The level shows how much each one is used in real projects",
     branches: branches(["LANGUAGE", "GAME PLATFORMS", "DATA", "MORE", "INFRASTRUCTURE"]),
     achievements: [
-      { value: "769", label: "tests passing in CI" },
-      { value: "21", label: "public projects" },
+      { value: "1120", label: "tests passing in CI" },
+      { value: "22", label: "public projects" },
       { value: "2", label: "multiplayer platforms" },
       { value: "B2+", label: "English" },
     ],
