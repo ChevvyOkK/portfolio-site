@@ -129,6 +129,7 @@ const PROJECTS: ProjectBase[][] = [
       repo: "ragemp-admin-panel",
       areas: ["fullstack", "backend", "gtarp"],
       tags: ["NestJS", "Kysely", "RabbitMQ", "Vue 3"],
+      tests: [49, 56, 2],
     },
     {
       repo: "menyoo-map-converter",
@@ -301,7 +302,7 @@ const ru: Content = {
   meta: {
     title: "Павел Довнар — игры, серверы, веб",
     description:
-      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 23 открытых проекта, 1214 тестов в CI.",
+      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 23 открытых проекта, 1321 тест в CI.",
     ogTagline: "Серверы GTA5 RP, игры, сайты и приложения",
   },
   ui: {
@@ -315,7 +316,7 @@ const ru: Content = {
     hire: "Открыт к предложениям",
     menuLabel: "Главное меню",
     keys: { select: "выбор", open: "открыть", back: "назад" },
-    status: { passing: "passing", tests: "1214 тестов" },
+    status: { passing: "passing", tests: "1321 тест" },
     close: "ESC",
     closeWindow: "Закрыть",
     category: "КАТЕГОРИЯ",
@@ -361,7 +362,7 @@ const ru: Content = {
     skills: {
       mode: "РЕЖИМ 02",
       text: "Дерево прокачки: язык, игровые платформы, данные и инфраструктура. Только то, что есть в реальном коде.",
-      chips: ["17 навыков", "1214 тестов"],
+      chips: ["17 навыков", "1321 тест"],
     },
     about: {
       mode: "РЕЖИМ 03",
@@ -494,7 +495,7 @@ const ru: Content = {
     sub: "Дерево прокачки. Уровень — сколько это использовано в реальных проектах",
     branches: branches(["ЯЗЫК", "ИГРОВЫЕ ПЛАТФОРМЫ", "ДАННЫЕ", "ЕЩЁ", "ИНФРАСТРУКТУРА"]),
     achievements: [
-      { value: "1214", label: "тестов проходят в CI" },
+      { value: "1321", label: "тест проходит в CI" },
       { value: "23", label: "открытых проекта" },
       { value: "2", label: "мультиплеерные платформы" },
       { value: "B2+", label: "английский" },
@@ -517,7 +518,7 @@ const en: Content = {
   meta: {
     title: "Pavel Dounar — games, servers, web",
     description:
-      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 23 public projects, 1214 tests in CI.",
+      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 23 public projects, 1321 tests in CI.",
     ogTagline: "GTA5 RP servers, games, websites and apps",
   },
   ui: {
@@ -531,7 +532,7 @@ const en: Content = {
     hire: "Open to offers",
     menuLabel: "Main menu",
     keys: { select: "select", open: "open", back: "back" },
-    status: { passing: "passing", tests: "1214 tests" },
+    status: { passing: "passing", tests: "1321 tests" },
     close: "ESC",
     closeWindow: "Close",
     category: "CATEGORY",
@@ -577,7 +578,7 @@ const en: Content = {
     skills: {
       mode: "MODE 02",
       text: "A skill tree: language, game platforms, data and infrastructure. Only what is in real code.",
-      chips: ["17 skills", "1214 tests"],
+      chips: ["17 skills", "1321 tests"],
     },
     about: {
       mode: "MODE 03",
@@ -710,7 +711,7 @@ const en: Content = {
     sub: "A skill tree. The level shows how much each one is used in real projects",
     branches: branches(["LANGUAGE", "GAME PLATFORMS", "DATA", "MORE", "INFRASTRUCTURE"]),
     achievements: [
-      { value: "1214", label: "tests passing in CI" },
+      { value: "1321", label: "tests passing in CI" },
       { value: "23", label: "public projects" },
       { value: "2", label: "multiplayer platforms" },
       { value: "B2+", label: "English" },
