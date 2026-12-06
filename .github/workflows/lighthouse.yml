@@ -36,4 +36,5 @@ jobs:
           path: |
             .lighthouseci-mobile
             .lighthouseci-desktop
+          include-hidden-files: true
           retention-days: 14
