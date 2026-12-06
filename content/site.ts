@@ -182,6 +182,7 @@ const PROJECTS: Record<CategoryId, ProjectBase[]> = {
       areas: ["gamedev", "web"],
       tags: ["TypeScript", "Canvas", "Vite", "WebAudio"],
       tests: [57],
+      demo: "https://chevvyokk.github.io/glowshard/",
     },
     {
       repo: "swarm-arena-netcode",
