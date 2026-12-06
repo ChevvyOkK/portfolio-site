@@ -1,0 +1,39 @@
+name: Lighthouse
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Lighthouse (mobile)
+        run: |
+          npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.mobile.cjs
+          node scripts/lh-summary.mjs mobile
+        continue-on-error: true
+      - name: Keep mobile reports
+        run: mv .lighthouseci .lighthouseci-mobile
+      - name: Lighthouse (desktop)
+        run: |
+          npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.desktop.cjs
+          node scripts/lh-summary.mjs desktop
+        continue-on-error: true
+      - name: Keep desktop reports
+        run: mv .lighthouseci .lighthouseci-desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: |
+            .lighthouseci-mobile
+            .lighthouseci-desktop
+          retention-days: 14
