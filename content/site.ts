@@ -26,8 +26,8 @@ export const FEATURED_REPOS = [
   "ragemp-rp-server",
   "miniscript",
   "swarm-arena-netcode",
+  "stratadb",
   "fivem-rp-inventory",
-  "ragemp-discord-bridge",
 ] as const;
 
 export type Project = {
@@ -248,6 +248,12 @@ const PROJECTS: Record<CategoryId, ProjectBase[]> = {
       areas: ["systems"],
       tags: ["C++20", "CMake", "Bytecode VM", "GC"],
       tests: [94],
+    },
+    {
+      repo: "stratadb",
+      areas: ["systems"],
+      tags: ["C++20", "LSM-tree", "WAL", "CMake"],
+      tests: [45],
     },
   ],
 };
@@ -531,6 +537,10 @@ const ru: Content = {
             "MiniScript",
             "Язык программирования на C++20: лексер, парсер с восстановлением после ошибок, tree-walking интерпретатор и компилятор в байткод со стековой VM, замыканиями и собственным mark-and-sweep сборщиком мусора. В CI: три компилятора, санитайзеры, режим GC-стресса и бенчмарки VM против дерева.",
           ],
+          stratadb: [
+            "StrataDB",
+            "Встраиваемое хранилище ключ-значение на C++20 (LSM-дерево): WAL с CRC32C и политиками fsync, memtable, SSTable с Bloom-фильтрами, tiered-компактация и атомарный MANIFEST. Устойчивость к сбоям проверена обрезкой лога по каждому байту, 872 точками падения и kill -9 (3 × 100 SIGKILL, ни одной потерянной подтверждённой записи при fsync=always).",
+          ],
         },
       },
     }),
@@ -752,6 +762,10 @@ const en: Content = {
           miniscript: [
             "MiniScript",
             "A programming language in C++20: a lexer, a parser with error recovery, a tree-walking interpreter and a bytecode compiler with a stack VM, closures and its own mark-and-sweep garbage collector. CI runs three compilers, sanitizers, a GC stress mode and VM-versus-tree benchmarks.",
+          ],
+          stratadb: [
+            "StrataDB",
+            "An embedded key-value store in C++20 (LSM-tree): a WAL with CRC32C and fsync policies, a memtable, SSTables with Bloom filters, tiered compaction and an atomic MANIFEST. Crash safety is tested by truncating the log at every byte, 872 injected crash points and kill -9 (3 x 100 SIGKILLs, no acknowledged write lost with fsync=always).",
           ],
         },
       },

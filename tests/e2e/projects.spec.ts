@@ -25,8 +25,8 @@ test("featured projects come first, in the agreed order", async ({ page }) => {
     "ragemp-rp-server",
     "miniscript",
     "swarm-arena-netcode",
+    "stratadb",
     "fivem-rp-inventory",
-    "ragemp-discord-bridge",
   ]);
 });
 
@@ -152,7 +152,7 @@ test.describe("without JavaScript", () => {
     await page.goto("/ru/projects");
     await expect(page.getByRole("heading", { name: "Главное" })).toBeVisible();
     const all = page.locator(".pg-all");
-    await expect(all.locator("[data-repo]")).toHaveCount(24);
+    await expect(all.locator("[data-repo]")).toHaveCount(25);
     await page.getByText("Системное (C/C++/Rust)").click();
     await expect(all.locator('[data-repo="miniscript"]')).toBeVisible();
     await expect(all.locator('[data-repo="fivem-rp-economy"]')).toBeHidden();

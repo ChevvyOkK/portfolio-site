@@ -90,6 +90,30 @@ export const projectCases: readonly ProjectCase[] = [
     },
   },
   {
+    repo: "stratadb",
+    title: "StrataDB",
+    source: "/blob/8a9fe21698d0da9a4c8aebca56f57bbd647cc66c/docs/format.md",
+    ci: "47646509189",
+    copy: {
+      en: {
+        summary:
+          "An embedded LSM-tree key-value store in C++20 with a write-ahead log and crash-recovery tests.",
+        design:
+          "Writes go to a CRC32C-checked WAL and a memtable, which is flushed to immutable SSTables with index blocks and Bloom filters. Tiered compaction merges tables, and an atomically replaced MANIFEST lists the live ones. Recovery replays the valid log prefix. Tests truncate the log at every byte, inject a crash after each of 872 file operations and SIGKILL a writer process.",
+        limits:
+          "It is a learning-grade engine with no block cache, synchronous flush and compaction, and no lock file. On-disk format version 1 is not stable. CI benchmarks ran on a shared 4-vCPU runner, and no comparison with other engines was performed.",
+      },
+      ru: {
+        summary:
+          "Встраиваемое хранилище ключ-значение на C++20 (LSM-дерево) с журналом WAL и тестами восстановления после сбоев.",
+        design:
+          "Записи попадают в WAL с проверкой CRC32C и в memtable, которая сбрасывается в неизменяемые SSTable с индексом и Bloom-фильтрами. Tiered-компактация сливает таблицы, а атомарно заменяемый MANIFEST перечисляет актуальные. Восстановление проигрывает корректный префикс журнала. Тесты обрезают журнал по каждому байту, имитируют сбой после каждой из 872 файловых операций и убивают процесс записи через SIGKILL.",
+        limits:
+          "Это учебный движок: нет блочного кэша, сброс и компактация выполняются синхронно, нет lock-файла. Формат на диске версии 1 не стабилен. Бенчмарки CI запускались на общем раннере с 4 vCPU, сравнение с другими движками не проводилось.",
+      },
+    },
+  },
+  {
     repo: "ragemp-rp-server",
     title: "RAGE MP Roleplay Ecosystem",
     source: "/blob/a5b69b9253e0cd9fb19a6c48bc41d3f8745a964a/README.md#архитектура",

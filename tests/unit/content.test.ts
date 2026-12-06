@@ -8,12 +8,12 @@ describe("site content", () => {
   const ru = getContent("ru");
   const en = getContent("en");
 
-  it("lists the same 24 projects in both languages", () => {
+  it("lists the same 25 projects in both languages", () => {
     const repos = (locale: (typeof LOCALES)[number]) =>
       getContent(locale).projects.categories.flatMap((c) => c.projects.map((p) => p.repo));
-    expect(repos("ru")).toHaveLength(24);
+    expect(repos("ru")).toHaveLength(25);
     expect(repos("en")).toEqual(repos("ru"));
-    expect(new Set(repos("ru")).size).toBe(24);
+    expect(new Set(repos("ru")).size).toBe(25);
   });
 
   it("points every project at a ChevvyOkK repository", () => {
@@ -76,8 +76,8 @@ describe("site content", () => {
       "ragemp-rp-server",
       "miniscript",
       "swarm-arena-netcode",
+      "stratadb",
       "fivem-rp-inventory",
-      "ragemp-discord-bridge",
     ]);
   });
 });
