@@ -28,7 +28,7 @@ const FilmShader = {
 
 export type Post = {
   render(time: number): void;
-  setSize(width: number, height: number): void;
+  setSize(width: number, height: number, pixelRatio: number): void;
   disable(effect: "aberration" | "bloom"): void;
   dispose(): void;
 };
@@ -37,11 +37,12 @@ export function createPost(
   renderer: THREE.WebGLRenderer,
   scene: THREE.Scene,
   camera: THREE.Camera,
+  samples: number,
 ): Post {
   // 8-bit targets, as in the r128 prototype: half-float ones keep sprite overlaps above
   // 1.0 and the bloom comes out noticeably hotter than the approved look.
   // MSAA on the scene target: the renderer's own antialias does not apply to off-screen passes.
-  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, samples: 4 });
+  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, samples });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.85, 0.55, 0.62);
@@ -54,7 +55,8 @@ export function createPost(
       film.uniforms.time.value = time;
       composer.render();
     },
-    setSize(width, height) {
+    setSize(width, height, pixelRatio) {
+      composer.setPixelRatio(pixelRatio);
       composer.setSize(width, height);
     },
     disable(effect) {
@@ -67,6 +69,7 @@ export function createPost(
     },
     dispose() {
       bloom.dispose();
+      film.dispose();
       composer.dispose();
     },
   };

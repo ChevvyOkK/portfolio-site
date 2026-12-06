@@ -2,45 +2,76 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import type { SceneProps } from "@/components/game/scene-canvas";
 import type { Locale } from "@/lib/i18n";
+import { COMPACT_VIEW } from "@/lib/use-media-query";
 
-// three.js is only fetched when the scene is actually going to run.
 const SceneCanvas = dynamic(() => import("@/components/game/scene-canvas"), { ssr: false });
 
-// The scene is the site, so reduced motion only calms it (see world.ts); the still
-// frame is kept for browsers without WebGL and for an explicit ?static.
-function subscribe() {
-  return () => {};
-}
+type StageProps = Omit<SceneProps, "onReady"> & {
+  locale: Locale;
+  alt: string;
+  enabled: boolean;
+  immediate: boolean;
+};
 
-function wantsStatic(): boolean {
-  return new URLSearchParams(window.location.search).has("static");
-}
+export function Stage({ locale, alt, label, enabled, immediate, ...scene }: StageProps) {
+  const [loaded, setLoaded] = useState(false);
+  const [ready, setReady] = useState(false);
 
-/** "pending" during prerender: the server cannot know, so it draws neither. */
-type StageMode = "pending" | "static" | "webgl";
+  useEffect(() => {
+    if (!enabled || immediate) return;
+    let cancelIdle: (() => void) | undefined;
+    function schedule() {
+      if (typeof window.requestIdleCallback === "function") {
+        const idle = window.requestIdleCallback(() => setLoaded(true), { timeout: 1500 });
+        cancelIdle = () => window.cancelIdleCallback(idle);
+      } else {
+        const timer = setTimeout(() => setLoaded(true), 0);
+        cancelIdle = () => clearTimeout(timer);
+      }
+    }
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      cancelIdle?.();
+    };
+  }, [enabled, immediate]);
 
-export function Stage({
-  locale,
-  alt,
-  label,
-  ...scene
-}: Omit<SceneProps, "onFail"> & { locale: Locale; alt: string }) {
-  const prefersStatic = useSyncExternalStore(subscribe, wantsStatic, () => null);
-  const [failed, setFailed] = useState(false);
-  const mode: StageMode =
-    prefersStatic === null ? "pending" : prefersStatic || failed ? "static" : "webgl";
-  const still = (
-    <Image src={`/scene/still-${locale}.jpg`} alt={alt} width={1600} height={900} unoptimized />
-  );
+  const mountCanvas = enabled && (immediate || loaded);
+  const active = mountCanvas && ready;
 
   return (
-    <section className="stage" data-stage={mode} aria-label={label}>
-      {mode === "static" && still}
-      {mode === "webgl" && <SceneCanvas {...scene} label={label} onFail={() => setFailed(true)} />}
-      {mode === "pending" && <noscript>{still}</noscript>}
+    <section
+      className="stage"
+      aria-label={label}
+      data-stage={enabled ? (active ? "webgl" : "loading") : "static"}
+    >
+      <picture>
+        <source
+          media={COMPACT_VIEW}
+          type="image/webp"
+          srcSet={`/scene/still-${locale}-mobile.webp`}
+        />
+        <source type="image/webp" srcSet={`/scene/still-${locale}.webp`} />
+        <Image
+          src={`/scene/still-${locale}.jpg`}
+          alt={alt}
+          aria-hidden={active || undefined}
+          width={1600}
+          height={900}
+          unoptimized
+          fetchPriority="high"
+          loading="eager"
+        />
+      </picture>
+      {mountCanvas && (
+        <div className="stage-live" aria-hidden={!active || undefined}>
+          <SceneCanvas {...scene} label={label} onReady={() => setReady(true)} />
+        </div>
+      )}
     </section>
   );
 }

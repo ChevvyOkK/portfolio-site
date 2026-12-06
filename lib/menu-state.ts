@@ -1,4 +1,5 @@
-import { SECTIONS, type SectionId } from "@/content/site";
+export const SECTIONS = ["projects", "skills", "about", "contact"] as const;
+export type SectionId = (typeof SECTIONS)[number];
 
 /**
  * Menu state shared by the HTML interface and the 3D scene: which item is highlighted,

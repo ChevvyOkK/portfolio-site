@@ -1,6 +1,7 @@
+import { caseLabels, casePath, getProjectCase } from "@/content/project-cases";
 import type { Content, Project } from "@/content/site";
-import { repoUrl } from "@/content/site";
-import type { Locale } from "@/lib/i18n";
+import { repoUrl } from "@/lib/contact";
+import { localePath, type Locale } from "@/lib/i18n";
 import { testsLabel } from "@/lib/labels";
 
 /** One project: title, description, stack, test counts and links. Pure markup, no client code. */
@@ -13,6 +14,8 @@ export function ProjectCard({
   ui: Content["ui"];
   locale: Locale;
 }) {
+  const projectCase = getProjectCase(project.repo);
+
   return (
     <li className="card" data-repo={project.repo} data-areas={project.areas.join(" ")}>
       <h3>{project.name}</h3>
@@ -23,6 +26,12 @@ export function ProjectCard({
         ))}
       </ul>
       <div className="acts">
+        {projectCase && (
+          <a href={localePath(locale, casePath(projectCase.repo))}>
+            {caseLabels[locale].open}
+            <span className="sr-only"> — {project.name}</span>
+          </a>
+        )}
         <a href={repoUrl(project.repo)} rel="noreferrer">
           {ui.code}
           <span className="sr-only"> — {project.name}</span>

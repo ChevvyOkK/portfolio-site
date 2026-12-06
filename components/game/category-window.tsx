@@ -1,31 +1,18 @@
 "use client";
 
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
 import { useLocaleContext } from "@/components/i18n/locale-provider";
-import { repoUrl } from "@/content/site";
+import { repoUrl } from "@/lib/contact";
 import { testsLabel } from "@/lib/labels";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/**
- * Modal window with a category's projects. Focus moves in when it opens, Tab cycles
- * inside it, and on close focus goes back to whatever opened it (or `fallbackFocus`
- * when that was the 3D scene, which has nothing focusable).
- */
-export function CategoryWindow({
-  index,
-  onClose,
-  fallbackFocus,
-}: {
-  index: number | null;
-  onClose(): void;
-  fallbackFocus(): HTMLElement | null | undefined;
-}) {
+export function CategoryWindow({ index, onClose }: { index: number | null; onClose(): void }) {
   const { content, locale } = useLocaleContext();
   const { ui } = content;
   const dialogRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const fallbackRef = useRef(fallbackFocus);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const open = index !== null;
 
   // Keep showing the last category while the window animates out, and remount the
@@ -40,19 +27,10 @@ export function CategoryWindow({
   }
   const category = content.projects.categories[view.shown];
 
-  useEffect(() => {
-    fallbackRef.current = fallbackFocus;
-  });
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
-    const opener = document.activeElement as HTMLElement | null;
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
     closeRef.current?.focus();
-    return () => {
-      const target =
-        opener && opener !== document.body && opener.isConnected ? opener : fallbackRef.current();
-      target?.focus();
-    };
   }, [open]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -107,45 +85,51 @@ export function CategoryWindow({
             ESC <span aria-hidden="true">✕</span>
           </button>
         </header>
-        <h2 id="win-title">{category.title}</h2>
-        <p className="win-sub" id="win-sub">
-          {category.sub}
-        </p>
-        <ul className="win-grid" key={view.opens}>
-          {category.projects.map((project, j) => (
-            <li key={project.repo} className="pj" style={{ animationDelay: `${0.08 + j * 0.05}s` }}>
-              <h3>{project.name}</h3>
-              <p>{project.description}</p>
-              <div className="tags">
-                {project.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
-              </div>
-              <div className="acts">
-                {project.demo && (
+        <div className="win-body" ref={bodyRef}>
+          <h2 id="win-title">{category.title}</h2>
+          <p className="win-sub" id="win-sub">
+            {category.sub}
+          </p>
+          <ul className="win-grid" key={view.opens}>
+            {category.projects.map((project, j) => (
+              <li
+                key={project.repo}
+                className="pj"
+                style={{ animationDelay: `${0.08 + j * 0.05}s` }}
+              >
+                <h3>{project.name}</h3>
+                <p>{project.description}</p>
+                <div className="tags">
+                  {project.tags.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+                <div className="acts">
+                  {project.demo && (
+                    <a
+                      className="demo"
+                      href={project.demo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${ui.demo} · ${project.name}`}
+                    >
+                      {ui.demo}
+                    </a>
+                  )}
                   <a
-                    className="demo"
-                    href={project.demo}
+                    href={repoUrl(project.repo)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${ui.demo} · ${project.name}`}
+                    aria-label={`${ui.code} · ${project.name}`}
                   >
-                    {ui.demo}
+                    {ui.code}
                   </a>
-                )}
-                <a
-                  href={repoUrl(project.repo)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${ui.code} · ${project.name}`}
-                >
-                  {ui.code}
-                </a>
-                {project.tests && <em>{testsLabel(locale, project.tests, ui.testForms)}</em>}
-              </div>
-            </li>
-          ))}
-        </ul>
+                  {project.tests && <em>{testsLabel(locale, project.tests, ui.testForms)}</em>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     </>
   );
