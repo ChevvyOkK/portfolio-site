@@ -8,6 +8,8 @@ export type QualityStep = "aberration" | "bloom" | "resolution";
 export class QualityGovernor {
   private elapsed = 0;
   private frames = 0;
+  private seen = 0;
+  private crawling = 0;
   private readonly steps: QualityStep[] = ["aberration", "bloom", "resolution"];
 
   constructor(
@@ -20,6 +22,17 @@ export class QualityGovernor {
   /** Feeds one frame; returns the effect to switch off, if any. */
   sample(dt: number): QualityStep | null {
     if (this.steps.length === 0) return null;
+    // Software rendering manages a few frames per second: waiting out the warm-up and a
+    // measuring window per effect would keep the page unresponsive for seconds. Skip the
+    // first frames (shader compilation), and if the next ones still crawl, drop everything.
+    this.seen += 1;
+    if (this.seen > 2) {
+      this.crawling = dt > 0.2 ? this.crawling + 1 : 0;
+      if (this.crawling >= 3) {
+        this.steps.length = 0;
+        return "resolution";
+      }
+    }
     if (this.warmup > 0) {
       this.warmup -= dt;
       return null;
