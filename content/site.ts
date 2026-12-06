@@ -329,6 +329,7 @@ function contactLinks(email: string, cv: string, cvUrl: string) {
     { label: email, value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
     { label: "GitHub", value: GITHUB_USER, href: GITHUB_URL },
     { label: cv, value: "PDF", href: cvUrl },
+    { label: "CV — Systems (EN)", value: "PDF", href: "/cv/Pavel_Dounar_CV_Systems_EN.pdf" },
   ];
 }
 

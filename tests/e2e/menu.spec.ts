@@ -63,8 +63,16 @@ test("every project links to its repository on GitHub", async ({ page }) => {
 
 test("the contacts panel offers the CV in the page language", async ({ page }) => {
   await page.getByRole("button", { name: "Contact" }).click();
-  await expect(page.getByRole("link", { name: /CV/ })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: /^CV(?! —)/ })).toHaveAttribute(
     "href",
     "/cv/Pavel_Dounar_CV_EN.pdf",
+  );
+});
+
+test("the contacts panel also offers the Systems CV", async ({ page }) => {
+  await page.getByRole("button", { name: "Contact" }).click();
+  await expect(page.getByRole("link", { name: /CV — Systems/ })).toHaveAttribute(
+    "href",
+    "/cv/Pavel_Dounar_CV_Systems_EN.pdf",
   );
 });

@@ -48,8 +48,9 @@ describe("site content", () => {
   });
 
   it("links the CV in the matching language", () => {
-    expect(ru.contact.links.at(-1)?.href).toBe("/cv/Pavel_Dounar_CV_RU.pdf");
-    expect(en.contact.links.at(-1)?.href).toBe("/cv/Pavel_Dounar_CV_EN.pdf");
+    expect(ru.contact.links.at(-2)?.href).toBe("/cv/Pavel_Dounar_CV_RU.pdf");
+    expect(en.contact.links.at(-2)?.href).toBe("/cv/Pavel_Dounar_CV_EN.pdf");
+    expect(en.contact.links.at(-1)?.href).toBe("/cv/Pavel_Dounar_CV_Systems_EN.pdf");
   });
 
   it("gives every project at least one valid area and a valid repository", () => {
