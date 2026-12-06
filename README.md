@@ -32,6 +32,21 @@
 - У окна `role="dialog"`, ловушка фокуса и возврат фокуса после закрытия. Фон полноэкранной панели и модального окна исключается из порядка фокуса.
 - По умолчанию canonical, sitemap и социальные изображения используют `https://chevvvkk.vercel.app`. `NEXT_PUBLIC_SITE_URL` переопределяет этот адрес для другой установки.
 
+## Performance
+
+Lighthouse CI (`.github/workflows/lighthouse.yml`, `lighthouserc.*.cjs`) собирает production-сборку, запускает `next start` и проверяет четыре URL по три прогона, отдельно для mobile (пресет по умолчанию) и desktop. Пороги заданы как warn, сборка от них не падает. Отчёты выгружаются в `temporary-public-storage` и в артефакт `lighthouse-reports`.
+
+Замер: 2026-12-06, GitHub-раннер ubuntu-latest, Lighthouse 12.6.1, Chrome headless с программным WebGL (SwiftShader), медиана трёх прогонов. `/en` измеряет 3D-главную, `/en?static` — статичный вариант без WebGL.
+
+| URL                             | mobile perf | desktop perf | a11y | best practices | SEO |
+| ------------------------------- | ----------- | ------------ | ---- | -------------- | --- |
+| `/en` (3D)                      | 0,81        | 0,69         | 1    | 1              | 1   |
+| `/en?static`                    | 0,81        | 1            | 1    | 1              | 1   |
+| `/en/projects`                  | 0,96        | 1            | 1    | 1              | 1   |
+| `/en/projects/ragemp-rp-server` | 0,95        | 1            | 1    | 1              | 1   |
+
+Единственное предупреждение — desktop performance 3D-главной (0,69 при пороге 0,8). Раннер рисует WebGL на CPU, так что число занижено относительно машины с GPU и служит только базой для сравнения между запусками.
+
 ## Разработка
 
 ```bash
