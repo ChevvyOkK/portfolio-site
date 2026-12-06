@@ -55,6 +55,8 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
   const shards = createShards(scene, options.shardLabels, labels);
   const constellation = createConstellation(scene, labels);
   const meteors = createMeteors(scene);
+  // Reduced motion keeps the scene but drops purely decorative movement.
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   void labels.redrawWhenFontsLoad();
 
   let post: Post | null = options.light
@@ -148,7 +150,7 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
     shards.update(t, dt, hovered, focused);
     constellation.update(t, k, mode === "skills");
     sky.update(t);
-    meteors.update(dt);
+    if (!calm) meteors.update(dt);
 
     const drop = governor?.sample(elapsed);
     if (drop === "resolution") {

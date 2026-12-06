@@ -12,7 +12,7 @@ import { localePath } from "@/lib/i18n";
 import { countLabel } from "@/lib/labels";
 import { initialMenuState, menuReducer, SECTIONS } from "@/lib/menu-state";
 import { sceneHref, setSceneMode, useSceneMode } from "@/lib/scene-preference";
-import { COMPACT_VIEW, REDUCED_MOTION, useMediaQuery } from "@/lib/use-media-query";
+import { COMPACT_VIEW, useMediaQuery } from "@/lib/use-media-query";
 
 /** Elements that already react to Enter themselves. */
 const ACTIVATABLE = "button, a, input, textarea, select, summary";
@@ -24,17 +24,12 @@ export function GameMenu() {
   const { section, category } = state;
   const compact = useMediaQuery(COMPACT_VIEW);
   const touch = useMediaQuery("(pointer: coarse)");
-  const reduced = useMediaQuery(REDUCED_MOTION);
   const sceneMode = useSceneMode();
   const [sceneFailed, setSceneFailed] = useState(false);
   const light = compact || touch;
   const explicit3D = sceneMode === "3d" || sceneMode === "hq";
   const sceneEnabled =
-    sceneMode !== null &&
-    !sceneFailed &&
-    !reduced &&
-    sceneMode !== "static" &&
-    (explicit3D || !light);
+    sceneMode !== null && !sceneFailed && sceneMode !== "static" && (explicit3D || !light);
   const panelOpen = section !== null;
   const categoryOpen = category !== null;
   const stateRef = useRef(state);
@@ -235,7 +230,7 @@ export function GameMenu() {
               {ui.status.ci} <span aria-hidden="true">↗</span>
             </a>
             <span>{ui.status.tests}</span>
-            {sceneMode !== null && !reduced && (
+            {sceneMode !== null && (
               <button
                 type="button"
                 className="scene-toggle"

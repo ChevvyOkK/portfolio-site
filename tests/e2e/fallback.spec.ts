@@ -18,12 +18,13 @@ test("?static shows the pre-rendered frame and keeps the menu working", async ({
 });
 
 test.describe("with reduced motion", () => {
-  test("stays on the static scene even when a 3D URL is shared", async ({ page }) => {
+  // The scene is the site: reduced motion calms it (no decorative movement) instead of
+  // swapping in the still frame, and the visible toggle lets anyone switch it off.
+  test("keeps the 3D scene and offers the toggle", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/en?3d");
-    await expect(page.locator(".stage img")).toBeVisible();
-    await expect(page.locator(".stage")).toHaveAttribute("data-stage", "static");
-    await expect(page.locator(".stage canvas")).toHaveCount(0);
+    await expect(page.locator(".stage")).not.toHaveAttribute("data-stage", "static");
+    await expect(page.locator(".scene-toggle")).toBeVisible();
   });
 });
 
