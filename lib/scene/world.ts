@@ -4,7 +4,7 @@ import { easeFactor, targetShot, WIDE_MIN, shardShot } from "./camera-rig";
 import { createConstellation } from "./constellation";
 import { createCrystal } from "./crystal";
 import { LabelFactory } from "./kit";
-import { createPost, type Post } from "./post";
+import type { Post } from "./post";
 import { createMeteors } from "./meteors";
 import { QualityGovernor } from "./quality";
 import { createShards, type ShardLabel } from "./shards";
@@ -49,20 +49,16 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1200);
   const labels = new LabelFactory();
 
-  const sky = createSky(scene, options.light);
-  scene.add(createTerrain(options.light ? 64 : options.fixedQuality ? 160 : 120));
-  const crystal = createCrystal(scene);
-  const shards = createShards(scene, options.shardLabels, labels);
-  const constellation = createConstellation(scene, labels);
-  const meteors = createMeteors(scene);
   // Reduced motion keeps the scene but drops purely decorative movement.
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  void labels.redrawWhenFontsLoad();
-
-  let post: Post | null = options.light
-    ? null
-    : createPost(renderer, scene, camera, options.fixedQuality ? 4 : 2);
-  const governor = options.fixedQuality || !post ? null : new QualityGovernor();
+  let disposed = false;
+  let sky: ReturnType<typeof createSky>;
+  let crystal: ReturnType<typeof createCrystal>;
+  let shards: ReturnType<typeof createShards> | null = null;
+  let constellation: ReturnType<typeof createConstellation>;
+  let meteors: ReturnType<typeof createMeteors>;
+  let post: Post | null = null;
+  let governor: QualityGovernor | null = null;
   let resolution = 1;
   let frameInterval = options.light ? 1 / 30 : 0;
 
@@ -78,6 +74,7 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
   const pick = (e: PointerEvent | MouseEvent) => {
     ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
+    if (!shards) return -1;
     const hit = raycaster.intersectObjects(shards.meshes)[0];
     return hit ? (hit.object.userData.category as number) : -1;
   };
@@ -120,6 +117,7 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
   let last = performance.now();
   let frame = 0;
   let ready = false;
+  let built = false;
 
   const loop = (now: number) => {
     const elapsed = Math.max(0, (now - last) / 1000);
@@ -147,7 +145,7 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
 
     pulse *= Math.pow(0.05, dt);
     crystal.update(t, pulse);
-    shards.update(t, dt, hovered, focused);
+    shards!.update(t, dt, hovered, focused);
     constellation.update(t, k, mode === "skills");
     sky.update(t);
     if (!calm) meteors.update(dt);
@@ -169,13 +167,42 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
       options.onReady();
     }
   };
-  if (document.visibilityState === "visible") frame = requestAnimationFrame(loop);
+  // Building, compiling and the first frame are separate tasks, so none of them blocks
+  // input for long; the post-processing code is a separate chunk fetched while we build.
+  const yieldToMain = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+  const build = async () => {
+    const postModule = options.light ? null : import("./post");
+    sky = createSky(scene, options.light);
+    scene.add(createTerrain(options.light ? 64 : options.fixedQuality ? 160 : 120));
+    await yieldToMain();
+    if (disposed) return;
+    crystal = createCrystal(scene);
+    shards = createShards(scene, options.shardLabels, labels);
+    await yieldToMain();
+    if (disposed) return;
+    constellation = createConstellation(scene, labels);
+    meteors = createMeteors(scene);
+    void labels.redrawWhenFontsLoad();
+    const loaded = await postModule;
+    if (disposed) return;
+    if (loaded) {
+      post = loaded.createPost(renderer, scene, camera, options.fixedQuality ? 4 : 2);
+      governor = options.fixedQuality ? null : new QualityGovernor();
+      resize();
+    }
+    await renderer.compileAsync(scene, camera).catch(() => undefined);
+    if (disposed) return;
+    built = true;
+    last = performance.now();
+    if (document.visibilityState === "visible") frame = requestAnimationFrame(loop);
+  };
+  void build();
 
   // A hidden tab keeps no frame budget for us; resume with a fresh clock so the
   // camera does not jump by the time spent away.
   const onVisibility = () => {
     cancelAnimationFrame(frame);
-    if (document.visibilityState === "visible") {
+    if (built && document.visibilityState === "visible") {
       last = performance.now();
       frame = requestAnimationFrame(loop);
     }
@@ -193,6 +220,7 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
       focused = index ?? -1;
     },
     dispose() {
+      disposed = true;
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", onPointerMove);
