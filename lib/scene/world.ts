@@ -9,7 +9,7 @@ import { createMeteors } from "./meteors";
 import { QualityGovernor } from "./quality";
 import { createShards, type ShardLabel } from "./shards";
 import { createSky } from "./sky";
-import { CORE, createTerrain } from "./terrain";
+import { addTerrainGrid, CORE, createTerrain } from "./terrain";
 
 // The approved look was tuned on three r128, which treated hex colours as linear and
 // wrote them to the screen untouched. Opting out of colour management reproduces that.
@@ -172,8 +172,16 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
   const yieldToMain = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
   const build = async () => {
     const postModule = options.light ? null : import("./post");
+    await yieldToMain();
+    if (disposed) return;
     sky = createSky(scene, options.light);
-    scene.add(createTerrain(options.light ? 64 : options.fixedQuality ? 160 : 120));
+    await yieldToMain();
+    if (disposed) return;
+    const terrain = createTerrain(options.light ? 64 : options.fixedQuality ? 160 : 120);
+    scene.add(terrain);
+    await yieldToMain();
+    if (disposed) return;
+    addTerrainGrid(terrain);
     await yieldToMain();
     if (disposed) return;
     crystal = createCrystal(scene);

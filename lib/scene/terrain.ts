@@ -39,13 +39,18 @@ export function createTerrain(segments: number): THREE.Group {
       new THREE.MeshStandardMaterial({ color: "#2b2440", flatShading: true, roughness: 1 }),
     ),
   );
+  return group;
+}
+
+/** The faint grid over the ground; building its edge list is slow, so it is a separate step. */
+export function addTerrainGrid(group: THREE.Group): void {
+  const ground = group.children[0] as THREE.Mesh;
   const wire = new THREE.LineSegments(
-    new THREE.WireframeGeometry(geometry),
+    new THREE.WireframeGeometry(ground.geometry),
     new THREE.LineBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.06 }),
   );
   wire.position.y = 0.03;
   group.add(wire);
-  return group;
 }
 
 /** A soft additive light shaft from the ground up to `top`. */
