@@ -13,40 +13,37 @@ function detectLocale(header: string | null): Locale {
     .map((part) => {
       const [tag, ...params] = part.trim().split(";");
       const q = params.find((param) => param.trim().startsWith("q="));
-      const quality = q ? Number.parseFloat(q.split("=")[1]) : 1;
-      return { tag: tag.toLowerCase(), quality: Number.isNaN(quality) ? 0 : quality };
+      const quality = q ? Number(q.split("=")[1]) : 1;
+      return { language: tag.toLowerCase().split("-")[0], quality };
     })
+    .filter(({ quality }) => quality >= 0 && quality <= 1)
     .sort((a, b) => b.quality - a.quality);
 
-  for (const { tag } of preferences) {
-    const language = tag.split("-")[0];
+  const mentioned = new Set(preferences.map(({ language }) => language));
+  for (const { language, quality } of preferences) {
+    if (quality === 0) continue;
     const match = LOCALES.find((locale) => locale === language);
     if (match) return match;
+    if (language === "*") {
+      const fallback = LOCALES.find((locale) => !mentioned.has(locale));
+      if (fallback) return fallback;
+    }
   }
 
   return DEFAULT_LOCALE;
 }
 
-/**
- * Every page lives under `/{locale}`, so a request without one — including every link
- * that pointed at the old, single-language version of this site — is redirected to the
- * visitor's preferred language, keeping the rest of the path and the query string.
- */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-
-  const hasLocale = LOCALES.some(
-    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
-  );
-  if (hasLocale) return NextResponse.next();
 
   const url = request.nextUrl.clone();
   url.pathname = `/${detectLocale(request.headers.get("accept-language"))}${pathname === "/" ? "" : pathname}`;
 
-  return NextResponse.redirect(url);
+  const response = NextResponse.redirect(url);
+  response.headers.append("Vary", "Accept-Language");
+  return response;
 }
 
 export const config = {
-  // Everything except Next internals, metadata routes and files in public/.
-  matcher: ["/((?!_next/|api/|scene/|cv/|favicon.ico|robots.txt|sitemap.xml|opengraph-image).*)"],
+  matcher: ["/", "/projects/:path*"],
 };
