@@ -53,8 +53,8 @@ describe("QualityGovernor", () => {
     return steps;
   };
 
-  it("drops aberration first, then bloom, while the frame rate stays low", () => {
-    expect(feed(new QualityGovernor(), 25, 10)).toEqual(["aberration", "bloom"]);
+  it("drops aberration and bloom before reducing resolution if the frame rate stays low", () => {
+    expect(feed(new QualityGovernor(), 25, 10)).toEqual(["aberration", "bloom", "resolution"]);
   });
 
   it("keeps every effect at a healthy frame rate", () => {

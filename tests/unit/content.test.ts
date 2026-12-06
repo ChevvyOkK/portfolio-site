@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { allProjects, AREAS, featuredProjects, getContent, repoUrl } from "@/content/site";
+import { allProjects, AREAS, featuredProjects, getContent } from "@/content/site";
+import { repoUrl } from "@/lib/contact";
 import { LOCALES } from "@/lib/i18n";
 import { SKILL_LINKS, SKILL_STARS } from "@/lib/scene/constellation";
 
