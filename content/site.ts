@@ -138,7 +138,7 @@ const PROJECTS: Record<CategoryId, ProjectBase[]> = {
       repo: "ragemp-admin-panel",
       areas: ["fullstack", "backend", "gtarp"],
       tags: ["NestJS", "Kysely", "RabbitMQ", "Vue 3"],
-      tests: [49, 56, 2],
+      tests: [64, 69, 3],
     },
     {
       repo: "menyoo-map-converter",
@@ -241,7 +241,7 @@ const PROJECTS: Record<CategoryId, ProjectBase[]> = {
       repo: "hookflow",
       areas: ["backend", "fullstack", "networking"],
       tags: ["TypeScript", "Fastify", "PostgreSQL", "RabbitMQ", "Next.js"],
-      tests: [199, 150, 2],
+      tests: [210, 153, 2],
     },
     {
       repo: "miniscript",
@@ -531,7 +531,7 @@ const ru: Content = {
           ],
           hookflow: [
             "HookFlow",
-            "Платформа надёжной доставки webhooks: transactional outbox, подпись HMAC, ретраи через TTL-очереди RabbitMQ, защита от SSRF, дашборд на Next.js и E2E в CI.",
+            "Платформа надёжной доставки webhooks: transactional outbox с пробуждением через LISTEN/NOTIFY (медиана доставки 103 → 2 мс), подпись HMAC, ретраи через TTL-очереди RabbitMQ, защита от SSRF, дашборд на Next.js.",
           ],
           miniscript: [
             "MiniScript",
@@ -757,7 +757,7 @@ const en: Content = {
           contextguard: ["ContextGuard", "A local CLI for auditing session token usage and cost."],
           hookflow: [
             "HookFlow",
-            "A reliable webhook delivery platform: transactional outbox, HMAC signatures, retries through RabbitMQ TTL queues, SSRF protection, a Next.js dashboard and E2E in CI.",
+            "A reliable webhook delivery platform: transactional outbox woken by LISTEN/NOTIFY (median delivery 103 → 2 ms), HMAC signatures, retries through RabbitMQ TTL queues, SSRF protection, a Next.js dashboard.",
           ],
           miniscript: [
             "MiniScript",
