@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { CategoryWindow } from "@/components/game/category-window";
 import { panelId, Panels } from "@/components/game/panels";
 import { Stage } from "@/components/game/stage";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useLocaleContext } from "@/components/i18n/locale-provider";
-import { SECTIONS } from "@/content/site";
+import { SITE_CI_URL } from "@/lib/contact";
 import { localePath } from "@/lib/i18n";
 import { countLabel } from "@/lib/labels";
-import { initialMenuState, type MenuAction, menuReducer } from "@/lib/menu-state";
+import { initialMenuState, menuReducer, SECTIONS } from "@/lib/menu-state";
+import { sceneHref, setSceneMode, useSceneMode } from "@/lib/scene-preference";
+import { COMPACT_VIEW, REDUCED_MOTION, useMediaQuery } from "@/lib/use-media-query";
 
 /** Elements that already react to Enter themselves. */
 const ACTIVATABLE = "button, a, input, textarea, select, summary";
@@ -19,12 +21,50 @@ export function GameMenu() {
   const { content, locale } = useLocaleContext();
   const { ui, hero, menu, preview } = content;
   const [state, dispatch] = useReducer(menuReducer, initialMenuState);
+  const { section, category } = state;
+  const compact = useMediaQuery(COMPACT_VIEW);
+  const touch = useMediaQuery("(pointer: coarse)");
+  const reduced = useMediaQuery(REDUCED_MOTION);
+  const sceneMode = useSceneMode();
+  const [sceneFailed, setSceneFailed] = useState(false);
+  const light = compact || touch;
+  const explicit3D = sceneMode === "3d" || sceneMode === "hq";
+  const sceneEnabled =
+    sceneMode !== null &&
+    !sceneFailed &&
+    !reduced &&
+    sceneMode !== "static" &&
+    (explicit3D || !light);
+  const panelOpen = section !== null;
+  const categoryOpen = category !== null;
   const stateRef = useRef(state);
+  const layersRef = useRef({ section, category, compact });
+  const categoryOpener = useRef<HTMLElement | null>(null);
   const menuRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     stateRef.current = state;
-  });
+  }, [state]);
+
+  useLayoutEffect(() => {
+    const previous = layersRef.current;
+    layersRef.current = { section, category, compact };
+    if (category !== null) return;
+
+    const panelClose = section
+      ? document.getElementById(panelId(section))?.querySelector<HTMLButtonElement>(".close")
+      : null;
+    if (previous.category !== null) {
+      const opener = categoryOpener.current;
+      categoryOpener.current = null;
+      const target = opener?.isConnected && !opener.closest("[inert]") ? opener : panelClose;
+      (target ?? menuRefs.current[0])?.focus();
+    } else if (section && compact && (previous.section !== section || !previous.compact)) {
+      panelClose?.focus();
+    } else if (!section && previous.section) {
+      menuRefs.current[SECTIONS.indexOf(previous.section)]?.focus();
+    }
+  }, [section, category, compact]);
 
   const shardLabels = useMemo(
     () =>
@@ -35,30 +75,25 @@ export function GameMenu() {
     [content, locale, ui.projectForms],
   );
 
-  /** Closing a panel from inside it would strand focus on a hidden element. */
-  const act = useCallback((action: MenuAction) => {
-    const { section } = stateRef.current;
-    const active = document.activeElement;
-    const focusInPanel = section && active?.closest(".panel");
-    dispatch(action);
-    if (focusInPanel && (action.type === "back" || action.type === "open")) {
-      menuRefs.current[SECTIONS.indexOf(section)]?.focus();
-    }
-  }, []);
+  function openCategory(index: number, opener: HTMLElement | null = null) {
+    categoryOpener.current = opener;
+    dispatch({ type: "openCategory", index });
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const { selected, category } = stateRef.current;
+      const { selected, category, section } = stateRef.current;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       if (category !== null) {
         if (e.key === "Escape") dispatch({ type: "back" });
         return;
       }
       const target = e.target instanceof Element ? e.target : null;
       if (e.key === "Escape") {
-        act({ type: "back" });
+        dispatch({ type: "back" });
       } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-        // Inside a panel the arrows keep their native job of scrolling it.
-        if (target?.closest(".panel")) return;
+        // Arrows on the menu move selection. Elsewhere they keep native scrolling.
+        if (target?.closest(".panel, a, input") || (!target?.closest(".menu") && section)) return;
         e.preventDefault();
         const next =
           (selected + (e.key === "ArrowDown" ? 1 : -1) + SECTIONS.length) % SECTIONS.length;
@@ -70,38 +105,45 @@ export function GameMenu() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [act]);
+  }, []);
 
   const current = preview[SECTIONS[state.selected]];
 
   return (
-    <div className="game" data-panel={state.section !== null} data-win={state.category !== null}>
-      <Stage
-        locale={locale}
-        alt={ui.staticAlt}
-        label={ui.sceneLabel}
-        shardLabels={shardLabels}
-        section={state.section}
-        category={state.category}
-        pulse={state.pulse}
-        onShard={(index) => dispatch({ type: "openCategory", index })}
-      />
+    <div className="game" data-panel={panelOpen} data-win={categoryOpen}>
+      <div inert={categoryOpen || (compact && panelOpen)}>
+        <Stage
+          key={`${sceneEnabled}-${light}-${sceneMode === "hq"}`}
+          locale={locale}
+          alt={ui.staticAlt}
+          label={ui.sceneLabel}
+          shardLabels={shardLabels}
+          section={section}
+          category={category}
+          pulse={state.pulse}
+          enabled={sceneEnabled}
+          immediate={explicit3D}
+          light={light}
+          fixedQuality={sceneMode === "hq"}
+          requireHardware={!explicit3D}
+          onShard={openCategory}
+          onFail={() => setSceneFailed(true)}
+        />
+      </div>
       <div className="vignette" />
 
-      <main className="ui">
+      <main className="ui" inert={categoryOpen || (compact && panelOpen)}>
+        <a href="#menu" className="skip-link">
+          {ui.skip}
+        </a>
         <div className="topbar">
           <div className="brand">
             <i aria-hidden="true" />
             {ui.brand}
           </div>
-          <div className="top-r">
-            <Link href={localePath(locale, "/projects")} className="all-btn">
-              {ui.allProjects}
-            </Link>
-            <div className="hire">
-              <i aria-hidden="true" />
-              {ui.hire}
-            </div>
+          <div className="hire">
+            <i aria-hidden="true" />
+            {ui.hire}
           </div>
         </div>
 
@@ -119,18 +161,30 @@ export function GameMenu() {
         </div>
 
         <div className="hero">
-          <div className="copy">
+          <div className="copy" inert={panelOpen}>
             <h1>
               {hero.name}
               <span>{hero.accent}</span>
             </h1>
             <p>{hero.lead}</p>
-            <Link href={localePath(locale, "/projects")} className="cta">
+            <Link href={sceneHref(localePath(locale, "/projects"), sceneMode)} className="cta">
               {ui.allProjects}
             </Link>
           </div>
-          <nav aria-label={ui.menuLabel}>
-            <ul className="menu" id="menu">
+          <noscript>
+            <style>
+              {".game .ui nav, .game .preview, .game .keys, .game .skip-link { display: none; }"}
+            </style>
+            <ul className="no-script-links" aria-label={menu.contact}>
+              {content.contact.links.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </noscript>
+          <nav aria-label={ui.menuLabel} id="menu" tabIndex={-1}>
+            <ul className="menu">
               {SECTIONS.map((id, i) => (
                 <li key={id}>
                   <button
@@ -177,25 +231,36 @@ export function GameMenu() {
             </span>
           </div>
           <div className="status">
-            <span>
-              CI <em>● {ui.status.passing}</em>
-            </span>
+            <a className="site-ci" href={SITE_CI_URL} rel="noreferrer">
+              {ui.status.ci} <span aria-hidden="true">↗</span>
+            </a>
             <span>{ui.status.tests}</span>
-            <LanguageSwitcher />
+            {sceneMode !== null && !reduced && (
+              <button
+                type="button"
+                className="scene-toggle"
+                aria-pressed={sceneEnabled}
+                onClick={() => {
+                  setSceneFailed(false);
+                  setSceneMode(sceneEnabled ? "static" : "3d");
+                }}
+              >
+                {ui.sceneToggle}
+              </button>
+            )}
+            {sceneFailed && <span role="status">{ui.sceneUnavailable}</span>}
+            <LanguageSwitcher locale={locale} ui={ui} />
           </div>
         </div>
       </main>
 
       <Panels
-        section={state.section}
-        onClose={() => act({ type: "open", section: null })}
-        onCategory={(index) => dispatch({ type: "openCategory", index })}
+        section={section}
+        blocked={categoryOpen}
+        onClose={() => dispatch({ type: "open", section: null })}
+        onCategory={openCategory}
       />
-      <CategoryWindow
-        index={state.category}
-        onClose={() => dispatch({ type: "closeCategory" })}
-        fallbackFocus={() => menuRefs.current[0]}
-      />
+      <CategoryWindow index={category} onClose={() => dispatch({ type: "closeCategory" })} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import type { SectionId } from "@/content/site";
+import type { SectionId } from "@/lib/menu-state";
 import { shardPosition } from "./shards";
 import { CORE } from "./terrain";
 

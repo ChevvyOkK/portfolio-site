@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { SectionId } from "@/content/site";
+import type { SectionId } from "@/lib/menu-state";
 import { easeFactor, targetShot, WIDE_MIN, shardShot } from "./camera-rig";
 import { createConstellation } from "./constellation";
 import { createCrystal } from "./crystal";
@@ -21,7 +21,9 @@ export type WorldOptions = {
   light: boolean;
   /** Keep every effect on regardless of frame rate (used for reference screenshots). */
   fixedQuality: boolean;
+  requireHardware: boolean;
   onShard(index: number): void;
+  onReady(): void;
 };
 
 export type World = {
@@ -33,9 +35,14 @@ export type World = {
 
 /** Builds the scene on `canvas` and starts rendering. Throws if WebGL is unavailable. */
 export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): World {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !options.light });
+  const context = canvas.getContext("webgl2", {
+    alpha: false,
+    antialias: options.fixedQuality,
+    failIfMajorPerformanceCaveat: options.requireHardware,
+  });
+  if (!context) throw new Error("WebGL is unavailable");
+  const renderer = new THREE.WebGLRenderer({ canvas, context });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, options.light ? 1.5 : 2));
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog("#5a2f3c", 60, 260);
@@ -43,17 +50,19 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
   const labels = new LabelFactory();
 
   const sky = createSky(scene, options.light);
-  scene.add(createTerrain(options.light ? 80 : 160));
+  scene.add(createTerrain(options.light ? 64 : options.fixedQuality ? 160 : 120));
   const crystal = createCrystal(scene);
   const shards = createShards(scene, options.shardLabels, labels);
   const constellation = createConstellation(scene, labels);
   const meteors = createMeteors(scene);
-  // Reduced motion keeps the scene but drops purely decorative movement.
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   void labels.redrawWhenFontsLoad();
 
-  const post: Post | null = options.light ? null : createPost(renderer, scene, camera);
+  let post: Post | null = options.light
+    ? null
+    : createPost(renderer, scene, camera, options.fixedQuality ? 4 : 2);
   const governor = options.fixedQuality || !post ? null : new QualityGovernor();
+  let resolution = 1;
+  let frameInterval = options.light ? 1 / 30 : 0;
 
   let mode: SectionId | null = null;
   let pulse = 0;
@@ -81,9 +90,17 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
     if (i >= 0) options.onShard(i);
   };
   const resize = () => {
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
-    post?.setSize(window.innerWidth, window.innerHeight);
-    camera.aspect = window.innerWidth / window.innerHeight;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const pixelRatio = Math.min(
+      window.devicePixelRatio,
+      1.5,
+      Math.sqrt(2_250_000 / (width * height)),
+    );
+    renderer.setPixelRatio(pixelRatio * resolution);
+    renderer.setSize(width, height, false);
+    post?.setSize(width, height, pixelRatio * resolution);
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
   window.addEventListener("pointermove", onPointerMove);
@@ -100,9 +117,13 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
   let t = 0;
   let last = performance.now();
   let frame = 0;
+  let ready = false;
 
   const loop = (now: number) => {
-    const dt = Math.min((now - last) / 1000 || 0, 0.05);
+    const elapsed = Math.max(0, (now - last) / 1000);
+    frame = requestAnimationFrame(loop);
+    if (elapsed < frameInterval * 0.95 && ready) return;
+    const dt = Math.min(elapsed, 0.05);
     last = now;
     t += dt;
 
@@ -127,15 +148,26 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
     shards.update(t, dt, hovered, focused);
     constellation.update(t, k, mode === "skills");
     sky.update(t);
-    if (!calm) meteors.update(dt);
+    meteors.update(dt);
 
-    const drop = governor?.sample(dt);
-    if (drop) post?.disable(drop);
+    const drop = governor?.sample(elapsed);
+    if (drop === "resolution") {
+      resolution = 0.8;
+      frameInterval = 1 / 30;
+      post?.dispose();
+      post = null;
+      resize();
+    } else if (drop) {
+      post?.disable(drop);
+    }
     if (post) post.render(t);
     else renderer.render(scene, camera);
-    frame = requestAnimationFrame(loop);
+    if (!ready) {
+      ready = true;
+      options.onReady();
+    }
   };
-  frame = requestAnimationFrame(loop);
+  if (document.visibilityState === "visible") frame = requestAnimationFrame(loop);
 
   // A hidden tab keeps no frame budget for us; resume with a fresh clock so the
   // camera does not jump by the time spent away.
@@ -165,13 +197,24 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
       window.removeEventListener("resize", resize);
       canvas.removeEventListener("click", onClick);
       post?.dispose();
+      labels.dispose();
+      const geometries = new Set<THREE.BufferGeometry>();
+      const materials = new Set<THREE.Material>();
       scene.traverse((object) => {
         const mesh = object as THREE.Mesh;
-        mesh.geometry?.dispose();
+        if (mesh.geometry) geometries.add(mesh.geometry);
         const material = mesh.material as THREE.Material | THREE.Material[] | undefined;
-        if (Array.isArray(material)) material.forEach((m) => m.dispose());
-        else material?.dispose();
+        if (Array.isArray(material)) material.forEach((item) => materials.add(item));
+        else if (material) materials.add(material);
+        if (object instanceof THREE.InstancedMesh) object.dispose();
       });
+      const textures = new Set<THREE.Texture>();
+      for (const material of materials) {
+        if ("map" in material && material.map instanceof THREE.Texture) textures.add(material.map);
+        material.dispose();
+      }
+      for (const texture of textures) texture.dispose();
+      for (const geometry of geometries) geometry.dispose();
       renderer.dispose();
     },
   };

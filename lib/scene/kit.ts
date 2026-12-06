@@ -53,11 +53,15 @@ export const STAR_GLOW: [number, string][] = [
  */
 export class LabelFactory {
   private readonly redraws: (() => void)[] = [];
+  private readonly mainText: string[] = [];
+  private readonly subText: string[] = [];
 
   create(text: string, height: number, color = TEXT, sub?: string): THREE.Sprite {
     const canvas = document.createElement("canvas");
     const g = canvas.getContext("2d")!;
     const fontSize = 128;
+    const mainFont = `600 ${fontSize}px "Exo 2 Variable"`;
+    const subFont = `400 ${fontSize * 0.48}px "JetBrains Mono Variable"`;
     const texture = new THREE.CanvasTexture(canvas);
     texture.minFilter = THREE.LinearFilter;
     const sprite = new THREE.Sprite(
@@ -70,18 +74,18 @@ export class LabelFactory {
       }),
     );
     const draw = () => {
-      g.font = `600 ${fontSize}px "Exo 2"`;
-      const width =
-        Math.ceil(Math.max(g.measureText(text).width, sub ? g.measureText(sub).width * 0.55 : 0)) +
-        48;
+      g.font = mainFont;
+      const textWidth = g.measureText(text).width;
+      g.font = subFont;
+      const width = Math.ceil(Math.max(textWidth, sub ? g.measureText(sub).width : 0)) + 48;
       canvas.width = width;
       canvas.height = sub ? fontSize * 2 : fontSize * 1.3;
-      g.font = `600 ${fontSize}px "Exo 2"`;
+      g.font = mainFont;
       g.fillStyle = color;
       g.textBaseline = "top";
       g.fillText(text, 24, 8);
       if (sub) {
-        g.font = `400 ${fontSize * 0.48}px "JetBrains Mono"`;
+        g.font = subFont;
         g.fillStyle = ACCENT;
         g.fillText(sub, 24, fontSize * 1.15);
       }
@@ -92,14 +96,20 @@ export class LabelFactory {
     };
     draw();
     this.redraws.push(draw);
+    this.mainText.push(text);
+    if (sub) this.subText.push(sub);
     return sprite;
   }
 
   async redrawWhenFontsLoad(): Promise<void> {
-    await Promise.all([
-      document.fonts.load('600 64px "Exo 2"'),
-      document.fonts.load('400 30px "JetBrains Mono"'),
+    await Promise.allSettled([
+      document.fonts.load('600 64px "Exo 2 Variable"', this.mainText.join(" ")),
+      document.fonts.load('400 30px "JetBrains Mono Variable"', this.subText.join(" ")),
     ]);
     for (const draw of this.redraws) draw();
+  }
+
+  dispose() {
+    this.redraws.length = 0;
   }
 }

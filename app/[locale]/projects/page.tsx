@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { SceneHomeLink } from "@/components/projects/scene-home-link";
 import { ProjectCard } from "@/components/projects/project-card";
 import { allProjects, AREAS, featuredProjects, getContent } from "@/content/site";
 import { isLocale, localePath, OG_LOCALE } from "@/lib/i18n";
-import { localeAlternates } from "@/lib/site";
+import { localeAlternates, socialImage } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -16,6 +16,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const { title, description } = getContent(locale).projectsPage;
   const alternates = localeAlternates(locale, "/projects");
+  const image = socialImage(alternates.canonical, title);
 
   return {
     title,
@@ -28,8 +29,9 @@ export async function generateMetadata({
       url: alternates.canonical,
       locale: OG_LOCALE[locale],
       siteName: "Pavel Dounar",
+      images: [image],
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
@@ -43,12 +45,16 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
 
   return (
     <div className="pg">
+      <a href="#menu" className="skip-link">
+        {ui.skip}
+      </a>
       <header className="pg-head">
         <div className="pg-bar">
-          <Link href={localePath(locale)} className="pg-back">
-            {page.back}
-          </Link>
-          <LanguageSwitcher />
+          <SceneHomeLink path={localePath(locale)} label={page.back} />
+          <LanguageSwitcher
+            locale={locale}
+            ui={{ languageLabel: ui.languageLabel, languageSwitchTo: ui.languageSwitchTo }}
+          />
         </div>
         <h1>
           {hero.name}

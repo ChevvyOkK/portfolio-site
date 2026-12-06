@@ -1,0 +1,36 @@
+{
+  "loadtestCommit": "9bb5f6916fdb77bee755f5baa5e6597a153bcc9d",
+  "date": "2026-12-05",
+  "environment": {
+    "platform": "win32 10.0.26300",
+    "cpu": "AMD Ryzen AI 9 HX 370 w/ Radeon 890M",
+    "node": "v20.20.2",
+    "mariaDb": "11.4.10",
+    "redis": "7.4.11",
+    "rabbitMq": "4.2.9"
+  },
+  "scenario": {
+    "players": 50,
+    "seed": 1,
+    "bcryptRounds": 10,
+    "rampUpSeconds": 5,
+    "durationSeconds": 20,
+    "dbPoolSize": 10
+  },
+  "runs": [
+    {
+      "hasher": "inline",
+      "gameplayP95Ms": 159.871,
+      "gameplayP99Ms": 865.279,
+      "errors": 0,
+      "invariants": 11
+    },
+    {
+      "hasher": "worker",
+      "gameplayP95Ms": 8.783,
+      "gameplayP99Ms": 128.447,
+      "errors": 0,
+      "invariants": 11
+    }
+  ]
+}

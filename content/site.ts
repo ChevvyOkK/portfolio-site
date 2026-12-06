@@ -1,8 +1,13 @@
-import { GITHUB_URL } from "@/lib/contact";
+import {
+  CONTACT_EMAIL,
+  GITHUB_URL,
+  GITHUB_USER,
+  TELEGRAM_HANDLE,
+  TELEGRAM_URL,
+} from "@/lib/contact";
 import type { Locale, PluralForms } from "@/lib/i18n";
-
-export const SECTIONS = ["projects", "skills", "about", "contact"] as const;
-export type SectionId = (typeof SECTIONS)[number];
+import { countLabel } from "@/lib/labels";
+import type { SectionId } from "@/lib/menu-state";
 
 export const AREAS = [
   "backend",
@@ -57,11 +62,13 @@ export type Content = {
     languageSwitchTo: string;
     sceneLabel: string;
     staticAlt: string;
+    sceneToggle: string;
+    sceneUnavailable: string;
     brand: string;
     hire: string;
     menuLabel: string;
     keys: { select: string; open: string; back: string };
-    status: { passing: string; tests: string };
+    status: { ci: string; tests: string };
     close: string;
     closeWindow: string;
     category: string;
@@ -81,7 +88,6 @@ export type Content = {
     filterLabel: string;
     allAreas: string;
     areas: Record<Area, string>;
-    githubLabel: string;
   };
   hero: { name: string; accent: string; lead: string };
   menu: Record<SectionId, string>;
@@ -99,8 +105,11 @@ export type Content = {
 /** Data that does not depend on the language: repositories, tags, links, test counts. */
 type ProjectBase = Omit<Project, "name" | "description">;
 
-const PROJECTS: ProjectBase[][] = [
-  [
+const CATEGORY_IDS = ["rp", "games", "websites", "apps"] as const;
+type CategoryId = (typeof CATEGORY_IDS)[number];
+
+const PROJECTS: Record<CategoryId, ProjectBase[]> = {
+  rp: [
     {
       repo: "ragemp-rp-server",
       areas: ["backend", "gtarp"],
@@ -150,7 +159,7 @@ const PROJECTS: ProjectBase[][] = [
       tests: [49, 3],
     },
   ],
-  [
+  games: [
     {
       repo: "swarm-arena-server",
       areas: ["systems", "networking", "gamedev", "backend"],
@@ -181,7 +190,7 @@ const PROJECTS: ProjectBase[][] = [
       tests: [24, 7],
     },
   ],
-  [
+  websites: [
     {
       repo: "cafe-website",
       areas: ["web"],
@@ -201,7 +210,7 @@ const PROJECTS: ProjectBase[][] = [
       demo: "https://nexuspc-kappa.vercel.app",
     },
   ],
-  [
+  apps: [
     {
       repo: "skillforge",
       areas: ["web"],
@@ -241,24 +250,43 @@ const PROJECTS: ProjectBase[][] = [
       tests: [94],
     },
   ],
-];
-
-const CATEGORY_ICONS = ["RP", "GM", "WEB", "APP"];
-
-type CategoryCopy = Omit<Category, "icon" | "projects"> & {
-  projects: [name: string, description: string][];
 };
 
-function categories(copy: CategoryCopy[]): Category[] {
-  return copy.map((category, i) => ({
-    ...category,
-    icon: CATEGORY_ICONS[i],
-    projects: category.projects.map(([name, description], j) => ({
-      name,
-      description,
-      ...PROJECTS[i][j],
-    })),
-  }));
+const CATEGORY_ICONS = { rp: "RP", games: "GM", websites: "WEB", apps: "APP" };
+const all = Object.values(PROJECTS).flat();
+const projectCount = all.length;
+const testCount = all.reduce(
+  (total, project) => total + (project.tests?.reduce((sum, count) => sum + count, 0) ?? 0),
+  0,
+);
+
+const ruProjects = { one: "проект", few: "проекта", many: "проектов" };
+const ruTests = { one: "тест", few: "теста", many: "тестов" };
+const enProjects = { one: "project", few: "projects", many: "projects" };
+const enTests = { one: "test", few: "tests", many: "tests" };
+const ruProjectCount = countLabel("ru", projectCount, ruProjects);
+const ruTestCount = countLabel("ru", testCount, ruTests);
+const enProjectCount = countLabel("en", projectCount, enProjects);
+const enTestCount = countLabel("en", testCount, enTests);
+
+type CategoryCopy = Omit<Category, "icon" | "projects"> & {
+  projects: Record<string, [name: string, description: string]>;
+};
+
+function categories(copy: Record<CategoryId, CategoryCopy>): Category[] {
+  return CATEGORY_IDS.map((id) => {
+    const { projects, ...category } = copy[id];
+    return {
+      ...category,
+      icon: CATEGORY_ICONS[id],
+      projects: PROJECTS[id].map((project) => {
+        const translation = projects[project.repo];
+        if (!translation) throw new Error(`Missing project translation: ${project.repo}`);
+        const [name, description] = translation;
+        return { ...project, name, description };
+      }),
+    };
+  });
 }
 
 /** Levels count how much a skill is used in the repositories above, out of five. */
@@ -297,9 +325,9 @@ function branches(titles: string[]) {
 
 function contactLinks(email: string, cv: string, cvUrl: string) {
   return [
-    { label: "Telegram", value: "@Chevvyxd", href: "https://t.me/Chevvyxd" },
-    { label: email, value: "paveldounar@gmail.com", href: "mailto:paveldounar@gmail.com" },
-    { label: "GitHub", value: "ChevvyOkK", href: GITHUB_URL },
+    { label: "Telegram", value: TELEGRAM_HANDLE, href: TELEGRAM_URL },
+    { label: email, value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+    { label: "GitHub", value: GITHUB_USER, href: GITHUB_URL },
     { label: cv, value: "PDF", href: cvUrl },
   ];
 }
@@ -307,8 +335,7 @@ function contactLinks(email: string, cv: string, cvUrl: string) {
 const ru: Content = {
   meta: {
     title: "Павел Довнар — игры, серверы, веб",
-    description:
-      "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL. 24 открытых проекта, 1352 теста в CI.",
+    description: `Backend-разработчик. Node.js, TypeScript, серверы GTA5 RP и мультиплеерные игры. В портфолио ${ruProjectCount} и ${ruTestCount}.`,
     ogTagline: "Серверы GTA5 RP, игры, сайты и приложения",
   },
   ui: {
@@ -318,25 +345,26 @@ const ru: Content = {
     sceneLabel:
       "Сцена: долина в горах на закате, над ней парит кристалл-сервер, рядом четыре осколка — категории проектов, в небе созвездие навыков.",
     staticAlt: "Долина на закате с парящим кристаллом и четырьмя осколками-категориями",
+    sceneToggle: "3D-сцена",
+    sceneUnavailable: "3D недоступно",
     brand: "PAVEL DOUNAR · DEVELOPER",
     hire: "Открыт к предложениям",
     menuLabel: "Главное меню",
     keys: { select: "выбор", open: "открыть", back: "назад" },
-    status: { passing: "passing", tests: "1352 теста" },
+    status: { ci: "CI сайта", tests: `${ruTestCount} в проектах` },
     close: "ESC",
     closeWindow: "Закрыть",
     category: "КАТЕГОРИЯ",
     demo: "Демо ↗",
     code: "Код",
-    projectForms: { one: "проект", few: "проекта", many: "проектов" },
-    testForms: { one: "тест", few: "теста", many: "тестов" },
+    projectForms: ruProjects,
+    testForms: ruTests,
     allProjects: "Все проекты →",
   },
   projectsPage: {
     title: "Все проекты — Павел Довнар",
-    description:
-      "24 открытых проекта: серверы GTA5 RP, HookFlow, MiniScript, сетевой код на C++, игры и сайты. Фильтры по направлениям, тесты в CI, ссылки на GitHub и демо.",
-    role: "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, C++.",
+    description: `В портфолио ${ruProjectCount}: серверы GTA5 RP, HookFlow, MiniScript, сетевой код на C++, игры и сайты. Ссылки на GitHub и демо.`,
+    role: "Backend-разработка, серверы GTA5 RP и мультиплеерные игры. Node.js, TypeScript, Rust, C++.",
     back: "← 3D-меню",
     featured: "Главное",
     all: "Все проекты",
@@ -351,24 +379,23 @@ const ru: Content = {
       gtarp: "GTA RP",
       web: "Веб",
     },
-    githubLabel: "GitHub",
   },
   hero: {
     name: "Павел Довнар",
     accent: "игры, серверы, веб",
-    lead: "Разработчик: серверы GTA5 RP, мультиплеерные игры, сайты и приложения. TypeScript, Node.js, Rust, SQL.",
+    lead: "Backend-разработчик. Пишу серверную логику для GTA5 RP и мультиплеерных игр на Node.js и TypeScript.",
   },
   menu: { projects: "Проекты", skills: "Навыки", about: "Обо мне", contact: "Контакты" },
   preview: {
     projects: {
       mode: "РЕЖИМ 01",
       text: "Четыре категории: серверы GTA5 RP, игры, сайты и приложения. Открой любую, и всплывёт окно с проектами.",
-      chips: ["24 проекта", "4 категории"],
+      chips: [ruProjectCount, "4 категории"],
     },
     skills: {
       mode: "РЕЖИМ 02",
       text: "Дерево прокачки: язык, игровые платформы, данные и инфраструктура. Только то, что есть в реальном коде.",
-      chips: ["17 навыков", "1352 теста"],
+      chips: ["17 навыков", ruTestCount],
     },
     about: {
       mode: "РЕЖИМ 03",
@@ -383,130 +410,136 @@ const ru: Content = {
   },
   projects: {
     sub: "Выбери категорию или кликни по осколку в мире",
-    categories: categories([
-      {
+    categories: categories({
+      rp: {
         key: "GTA5 RP",
         title: "Серверы GTA5 RP",
         sub: "RAGE MP и FiveM: сервер, экономика, админка, Discord и инструменты",
-        projects: [
-          [
+        projects: {
+          "ragemp-rp-server": [
             "RP-сервер на RAGE MP",
-            "Ролевой сервер на TypeScript: экономика без дюпов, серверный античит, интерфейс на Vue, тесты на реальной MariaDB.",
+            "Ролевой сервер на TypeScript: транзакции экономики, серверный античит и интерфейс на Vue. Сценарии дюпов и гонок проверяются на MariaDB.",
           ],
-          [
+          "fivem-rp-economy": [
             "Экономика для FiveM",
-            "Наличные, банк, предметы и переводы без дюпов через oxmysql, экспорты для Lua-скриптов.",
+            "Наличные, банк, предметы и атомарные переводы через oxmysql. Экспорты для Lua-скриптов.",
           ],
-          [
+          "fivem-rp-inventory": [
             "Инвентарь для FiveM",
-            "Серверный инвентарь: слоты, вес, стаки, багажники и хранилища без дюпов, интерфейс на Vue, экспорты для Lua.",
+            "Серверный инвентарь со слотами, весом, стаками, багажниками и хранилищами. Интерфейс на Vue, экспорты для Lua и тесты конкурентных перемещений.",
           ],
-          [
+          "ragemp-discord-bridge": [
             "Discord-мост",
             "Бот для RP-сервера: репорты, статистика тикетов, ленты античита, привязка аккаунтов через RabbitMQ.",
           ],
-          ["Админ-панель", "Веб-админка для RP-сервера поверх той же базы и очередей."],
-          [
+          "ragemp-admin-panel": [
+            "Админ-панель",
+            "Веб-админка для RP-сервера поверх той же базы и очередей.",
+          ],
+          "menyoo-map-converter": [
             "Конвертер карт Menyoo",
             "CLI: превращает карты Menyoo (XML) в ресурсы FiveM, скрипты RAGE MP и JSON.",
           ],
-          [
+          "rp-loadtest": [
             "Нагрузочный тест RP-сервера",
             "Сотни виртуальных игроков против кода сервера: p50/p95/p99, проверка инварианта денег. Нашёл, что bcrypt в основном потоке раздувает задержки.",
           ],
-          [
+          "rp-anticheat-analytics": [
             "Аналитика античита",
             "События из игры через RabbitMQ в ClickHouse, правила на спидхак, телепорт и всплеск денег, флаги обратно в Discord, дашборд.",
           ],
-        ],
+        },
       },
-      {
+      games: {
         key: "ИГРЫ",
         title: "Разработка игр",
         sub: "Мультиплеер в реальном времени и симуляции",
-        projects: [
-          [
-            "Swarm Arena · сервер",
+        projects: {
+          "swarm-arena-server": [
+            "Swarm Arena · WebSocket-сервер",
             "Сервер мультиплеерной арены в реальном времени: авторитарный тик 20 раз в секунду, WebSocket.",
           ],
-          [
-            "Swarm Arena · клиент",
+          "swarm-arena-client": [
+            "Swarm Arena · клиент на Canvas",
             "Клиент арены на Canvas и чистом JS, подключается к серверу по WebSocket.",
           ],
-          [
+          evosim: [
             "evosim",
             "Симулятор искусственной жизни: существа с нейросетями эволюционируют естественным отбором.",
           ],
-          [
+          glowshard: [
             "Glowshard",
             "Браузерный рогалик: волны врагов, босс, апгрейды, ежедневный забег по общему сиду. Детерминированная симуляция с тестами.",
           ],
-          [
+          "swarm-arena-netcode": [
             "SwarmArena 2.0 · сетевой код",
-            "Авторитарный сервер на C++20 поверх UDP: свой протокол с подтверждениями, предсказание и сверка на клиенте, интерполяция, компенсация лага. Тесты при 20% потерь, 500 ботов — тик p99 3.6 мс.",
+            "Сервер на C++20 поверх UDP с предсказанием на клиенте, сверкой и компенсацией лага. Интеграционные тесты покрывают 20% потерь пакетов. В отдельном бенчмарке с 500 ботами p99 тика составил 3,6 мс.",
           ],
-        ],
+        },
       },
-      {
+      websites: {
         key: "САЙТЫ",
         title: "Сайты",
         sub: "Лендинги и магазины, все открываются вживую",
-        projects: [
-          ["Кофейня", "Сайт европейского бренда specialty-кофе."],
-          [
+        projects: {
+          "cafe-website": ["Кофейня", "Сайт европейского бренда specialty-кофе."],
+          "aether-agency": [
             "Aether Agency",
             "Лендинг креативного агентства: анимации при прокрутке, калькулятор цен, кейсы.",
           ],
-          [
+          nexuspc: [
             "NexusPC",
             "Прототип магазина комплектующих: фильтры каталога, страницы товаров, корзина.",
           ],
-        ],
+        },
       },
-      {
+      apps: {
         key: "ПРИЛОЖЕНИЯ",
         title: "Приложения и инструменты",
         sub: "Веб-приложения, десктоп и CLI",
-        projects: [
-          [
+        projects: {
+          skillforge: [
             "SkillForge",
             "Платформа учебных роадмапов: зависимые этапы, автоматический прогресс, публичные роадмапы.",
           ],
-          [
+          statusforge: [
             "StatusForge",
             "Статус-страница для сервисов: проверки по cron в GitHub Actions, git вместо базы, без сервера.",
           ],
-          [
+          "rp-server-manager": [
             "Менеджер игрового сервера",
             "Десктоп-приложение на Tauri: запуск и остановка сервера FiveM, живые логи с фильтром, редактор конфига с проверкой, бэкапы базы, CPU и память.",
           ],
-          [
+          "devflow-studio": [
             "DevFlow Studio",
             "Десктоп-приложение: задачи, заметки и сниппеты, полнотекстовый поиск, undo/redo по всему приложению.",
           ],
-          [
+          envcheck: [
             "envcheck",
             "CLI проверяет переменные окружения по схеме до того, как ошибка всплывёт в продакшене.",
           ],
-          ["ContextGuard", "CLI для локального аудита расхода токенов и стоимости Claude Code."],
-          [
+          contextguard: [
+            "ContextGuard",
+            "Локальный CLI для аудита расхода токенов и стоимости сессий.",
+          ],
+          hookflow: [
             "HookFlow",
             "Платформа надёжной доставки webhooks: transactional outbox, подпись HMAC, ретраи через TTL-очереди RabbitMQ, защита от SSRF, дашборд на Next.js и E2E в CI.",
           ],
-          [
+          miniscript: [
             "MiniScript",
             "Язык программирования на C++20: лексер, парсер с восстановлением после ошибок, tree-walking интерпретатор и компилятор в байткод со стековой VM, замыканиями и собственным mark-and-sweep сборщиком мусора. В CI: три компилятора, санитайзеры, режим GC-стресса и бенчмарки VM против дерева.",
           ],
-        ],
+        },
       },
-    ]),
+    }),
   },
   skills: {
     sub: "Дерево прокачки. Уровень — сколько это использовано в реальных проектах",
     branches: branches(["ЯЗЫК", "ИГРОВЫЕ ПЛАТФОРМЫ", "ДАННЫЕ", "ЕЩЁ", "ИНФРАСТРУКТУРА"]),
     achievements: [
-      { value: "1352", label: "теста проходят в CI" },
-      { value: "24", label: "открытых проекта" },
+      { value: String(testCount), label: "тесты в проектах" },
+      { value: String(projectCount), label: "публичные проекты" },
       { value: "2", label: "мультиплеерные платформы" },
       { value: "B2+", label: "английский" },
     ],
@@ -514,7 +547,7 @@ const ru: Content = {
   about: {
     sub: "Вроцлав, Польша",
     paragraphs: [
-      "Учусь на 2 курсе Technical Computer Science в Politechnika Wrocławska. Делаю серверную часть игр: то, что игрок не видит, но из-за чего у него не пропадают деньги, а сервер не падает в пиковый онлайн.",
+      "Учусь на втором курсе Technical Computer Science в Politechnika Wrocławska. Делаю игровые серверы с упором на целостность данных игроков и предсказуемую работу под нагрузкой.",
       "Люблю, когда правила игры живут на сервере, а не на клиенте, когда у каждой операции есть тест, а у каждого решения — причина, которую можно объяснить.",
     ],
   },
@@ -527,8 +560,7 @@ const ru: Content = {
 const en: Content = {
   meta: {
     title: "Pavel Dounar — games, servers, web",
-    description:
-      "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL. 24 public projects, 1352 tests in CI.",
+    description: `Backend developer building GTA5 RP servers and multiplayer games with Node.js and TypeScript. ${enProjectCount} and ${enTestCount}.`,
     ogTagline: "GTA5 RP servers, games, websites and apps",
   },
   ui: {
@@ -538,25 +570,26 @@ const en: Content = {
     sceneLabel:
       "Scene: a mountain valley at sunset with a floating server crystal, four shards for the project categories nearby and a constellation of skills in the sky.",
     staticAlt: "A valley at sunset with a floating crystal and four category shards",
+    sceneToggle: "3D scene",
+    sceneUnavailable: "3D unavailable",
     brand: "PAVEL DOUNAR · DEVELOPER",
     hire: "Open to offers",
     menuLabel: "Main menu",
     keys: { select: "select", open: "open", back: "back" },
-    status: { passing: "passing", tests: "1352 tests" },
+    status: { ci: "Site CI", tests: `${enTestCount} across projects` },
     close: "ESC",
     closeWindow: "Close",
     category: "CATEGORY",
     demo: "Demo ↗",
     code: "Code",
-    projectForms: { one: "project", few: "projects", many: "projects" },
-    testForms: { one: "test", few: "tests", many: "tests" },
+    projectForms: enProjects,
+    testForms: enTests,
     allProjects: "All projects →",
   },
   projectsPage: {
     title: "All projects — Pavel Dounar",
-    description:
-      "24 open-source projects: GTA5 RP servers, HookFlow, MiniScript, C++ netcode, games and websites. Filter by area, with CI test counts and links to GitHub and demos.",
-    role: "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, C++.",
+    description: `${projectCount} public projects: GTA5 RP servers, HookFlow, MiniScript, C++ netcode, games and websites. Filter by area and browse source code and demos.`,
+    role: "Backend development, GTA5 RP servers and multiplayer games. Node.js, TypeScript, Rust and C++.",
     back: "← 3D menu",
     featured: "Featured",
     all: "All projects",
@@ -571,24 +604,23 @@ const en: Content = {
       gtarp: "GTA RP",
       web: "Web",
     },
-    githubLabel: "GitHub",
   },
   hero: {
     name: "Pavel Dounar",
     accent: "games, servers, web",
-    lead: "Developer: GTA5 RP servers, multiplayer games, websites and apps. TypeScript, Node.js, Rust, SQL.",
+    lead: "Backend developer building GTA5 RP and multiplayer game servers with Node.js and TypeScript.",
   },
   menu: { projects: "Projects", skills: "Skills", about: "About", contact: "Contact" },
   preview: {
     projects: {
       mode: "MODE 01",
       text: "Four categories: GTA5 RP servers, games, websites and apps. Open any of them and a window with the projects pops up.",
-      chips: ["24 projects", "4 categories"],
+      chips: [enProjectCount, "4 categories"],
     },
     skills: {
       mode: "MODE 02",
       text: "A skill tree: language, game platforms, data and infrastructure. Only what is in real code.",
-      chips: ["17 skills", "1352 tests"],
+      chips: ["17 skills", enTestCount],
     },
     about: {
       mode: "MODE 03",
@@ -603,130 +635,133 @@ const en: Content = {
   },
   projects: {
     sub: "Pick a category or click a shard in the world",
-    categories: categories([
-      {
+    categories: categories({
+      rp: {
         key: "GTA5 RP",
         title: "GTA5 RP servers",
         sub: "RAGE MP and FiveM: server, economy, admin panel, Discord and tooling",
-        projects: [
-          [
+        projects: {
+          "ragemp-rp-server": [
             "RP server on RAGE MP",
-            "A roleplay server in TypeScript: a dupe-proof economy, server-side anti-cheat, a Vue UI, tests against a real MariaDB.",
+            "A TypeScript roleplay server with a transactional economy, server-side anti-cheat and a Vue UI. MariaDB tests cover duplication and concurrency scenarios.",
           ],
-          [
+          "fivem-rp-economy": [
             "FiveM economy",
-            "Cash, bank, items and transfers without dupes via oxmysql, with exports for Lua scripts.",
+            "Cash, bank accounts, items and atomic transfers through oxmysql, with exports for Lua scripts.",
           ],
-          [
+          "fivem-rp-inventory": [
             "FiveM inventory",
-            "A server-authoritative inventory: slots, weight, stacks, trunks and stashes without dupes, a Vue UI, exports for Lua.",
+            "Server-authoritative inventory with slots, weight, stacks, trunks and stashes. Includes a Vue UI, Lua exports and tests for concurrent moves.",
           ],
-          [
+          "ragemp-discord-bridge": [
             "Discord bridge",
             "A bot for an RP server: reports, ticket stats, anti-cheat feeds and account linking over RabbitMQ.",
           ],
-          [
+          "ragemp-admin-panel": [
             "Admin panel",
             "A web admin panel for the RP server on top of the same database and queues.",
           ],
-          [
+          "menyoo-map-converter": [
             "Menyoo map converter",
             "A CLI that turns Menyoo maps (XML) into FiveM resources, RAGE MP scripts and JSON.",
           ],
-          [
+          "rp-loadtest": [
             "RP server load test",
             "Hundreds of virtual players against the server code: p50/p95/p99 and a money invariant check. Found that bcrypt on the main thread inflates every latency.",
           ],
-          [
+          "rp-anticheat-analytics": [
             "Anticheat analytics",
             "Game events through RabbitMQ into ClickHouse, rules for speed hacks, teleports and money spikes, flags back to Discord, a dashboard.",
           ],
-        ],
+        },
       },
-      {
+      games: {
         key: "GAMES",
         title: "Game development",
         sub: "Real-time multiplayer and simulations",
-        projects: [
-          [
-            "Swarm Arena · server",
+        projects: {
+          "swarm-arena-server": [
+            "Swarm Arena · WebSocket server",
             "Server for a real-time multiplayer arena: an authoritative tick 20 times a second, WebSocket.",
           ],
-          [
-            "Swarm Arena · client",
+          "swarm-arena-client": [
+            "Swarm Arena · Canvas client",
             "The arena client in Canvas and plain JS, connected to the server over WebSocket.",
           ],
-          [
+          evosim: [
             "evosim",
             "An artificial life simulator: creatures with neural networks evolve by natural selection.",
           ],
-          [
+          glowshard: [
             "Glowshard",
             "A browser roguelite: enemy waves, a boss, upgrades and a daily run on a shared seed. Deterministic simulation with tests.",
           ],
-          [
+          "swarm-arena-netcode": [
             "SwarmArena 2.0 · netcode",
-            "An authoritative C++20 server over UDP: own protocol with acks, client prediction and reconciliation, interpolation, lag compensation. Tested at 20% packet loss; 500 bots at 3.6 ms p99 tick.",
+            "A C++20 UDP server with client prediction, reconciliation and lag compensation. Integration tests cover 20% packet loss. A separate 500-bot benchmark measured a 3.6 ms p99 tick.",
           ],
-        ],
+        },
       },
-      {
+      websites: {
         key: "WEBSITES",
         title: "Websites",
         sub: "Landing pages and stores, all of them live",
-        projects: [
-          ["Coffee shop", "Website for a European specialty coffee brand."],
-          [
+        projects: {
+          "cafe-website": ["Coffee shop", "Website for a European specialty coffee brand."],
+          "aether-agency": [
             "Aether Agency",
             "Landing page for a creative agency: scroll animations, a price calculator, case studies.",
           ],
-          ["NexusPC", "Prototype of a PC parts store: catalog filters, product pages, a cart."],
-        ],
+          nexuspc: [
+            "NexusPC",
+            "Prototype of a PC parts store: catalog filters, product pages, a cart.",
+          ],
+        },
       },
-      {
+      apps: {
         key: "APPS",
         title: "Apps and tools",
         sub: "Web apps, desktop and CLI",
-        projects: [
-          [
+        projects: {
+          skillforge: [
             "SkillForge",
             "A platform for learning roadmaps: dependent milestones, automatic progress, public roadmaps.",
           ],
-          [
+          statusforge: [
             "StatusForge",
             "A status page for services: cron checks in GitHub Actions, git instead of a database, no server.",
           ],
-          [
+          "rp-server-manager": [
             "Game server manager",
             "A Tauri desktop app: start and stop a FiveM server, live logs with a filter, a validated config editor, database backups, CPU and memory.",
           ],
-          [
+          "devflow-studio": [
             "DevFlow Studio",
             "A desktop app for tasks, notes and snippets with full-text search and app-wide undo/redo.",
           ],
-          [
+          envcheck: [
             "envcheck",
             "A CLI that checks environment variables against a schema before the error shows up in production.",
           ],
-          ["ContextGuard", "A CLI for auditing Claude Code token usage and cost locally."],
-          [
+          contextguard: ["ContextGuard", "A local CLI for auditing session token usage and cost."],
+          hookflow: [
             "HookFlow",
             "A reliable webhook delivery platform: transactional outbox, HMAC signatures, retries through RabbitMQ TTL queues, SSRF protection, a Next.js dashboard and E2E in CI.",
           ],
-          [
+          miniscript: [
             "MiniScript",
             "A programming language in C++20: a lexer, a parser with error recovery, a tree-walking interpreter and a bytecode compiler with a stack VM, closures and its own mark-and-sweep garbage collector. CI runs three compilers, sanitizers, a GC stress mode and VM-versus-tree benchmarks.",
           ],
-        ],
+        },
       },
-    ]),
+    }),
   },
   skills: {
     sub: "A skill tree. The level shows how much each one is used in real projects",
     branches: branches(["LANGUAGE", "GAME PLATFORMS", "DATA", "MORE", "INFRASTRUCTURE"]),
     achievements: [
-      { value: "1352", label: "tests passing in CI" },
-      { value: "24", label: "public projects" },
+      { value: String(testCount), label: "tests across projects" },
+      { value: String(projectCount), label: "public projects" },
       { value: "2", label: "multiplayer platforms" },
       { value: "B2+", label: "English" },
     ],
@@ -734,7 +769,7 @@ const en: Content = {
   about: {
     sub: "Wrocław, Poland",
     paragraphs: [
-      "I'm a second-year Technical Computer Science student at Politechnika Wrocławska. I build the server side of games: the part the player never sees, but the reason their money doesn't vanish and the server doesn't go down at peak online.",
+      "I'm a second-year Technical Computer Science student at Politechnika Wrocławska. I build game servers with an emphasis on keeping player data consistent and server logic predictable under load.",
       "I like game rules that live on the server rather than the client, a test for every operation, and a reason behind every decision that I can explain.",
     ],
   },
@@ -762,8 +797,4 @@ export function featuredProjects(locale: Locale): Project[] {
     if (!project) throw new Error(`Featured project not found: ${repo}`);
     return project;
   });
-}
-
-export function repoUrl(repo: string): string {
-  return `${GITHUB_URL}/${repo}`;
 }

@@ -26,3 +26,24 @@ test("an unsupported locale is a 404", async ({ page }) => {
   const response = await page.goto("/de");
   expect(response?.status()).toBe(404);
 });
+
+test("keeps the explicit still across language, catalog and return links", async ({ page }) => {
+  await page.goto("/en?static");
+  await page.getByRole("link", { name: /Switch to Русский/ }).click();
+  await expect(page).toHaveURL(/\/ru\?static$/);
+  await page.getByRole("link", { name: /Все проекты/ }).click();
+  await expect(page).toHaveURL(/\/ru\/projects\?static$/);
+  await page.locator(".pg-back").click();
+  await expect(page).toHaveURL(/\/ru\?static$/);
+  await expect(page.locator(".stage")).toHaveAttribute("data-stage", "static");
+});
+
+test("does not negotiate an explicitly excluded language", async ({ request }) => {
+  const response = await request.get("/projects?static", {
+    headers: { "Accept-Language": "ru;q=0,*;q=1" },
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(307);
+  expect(response.headers().location).toMatch(/\/en\/projects\?static(?:=)?$/);
+  expect(response.headers().vary.toLowerCase()).toContain("accept-language");
+});

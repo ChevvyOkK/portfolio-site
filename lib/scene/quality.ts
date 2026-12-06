@@ -1,14 +1,14 @@
-export type QualityStep = "aberration" | "bloom";
+export type QualityStep = "aberration" | "bloom" | "resolution";
 
 /**
  * Watches frame times and, while the average stays under the target, gives up the
- * most expensive effects one at a time: chromatic aberration first, then bloom.
+ * effects one at a time before lowering the rendering resolution.
  * Each step gets a fresh window so the next decision measures its effect.
  */
 export class QualityGovernor {
   private elapsed = 0;
   private frames = 0;
-  private readonly steps: QualityStep[] = ["aberration", "bloom"];
+  private readonly steps: QualityStep[] = ["aberration", "bloom", "resolution"];
 
   constructor(
     private readonly minFps = 40,

@@ -24,9 +24,12 @@ for (const path of ["/ru", "/en"]) {
 test("an open category window has no accessibility violations", async ({ page }) => {
   await page.goto("/en?static");
   await page.getByRole("button", { name: "Projects" }).click();
+  await settle(page);
+  const panel = await new AxeBuilder({ page }).analyze();
+  expect(panel.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
   await page.getByRole("button", { name: /Game development/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await settle(page);
-  const { violations } = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
+  const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 });

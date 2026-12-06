@@ -2,21 +2,16 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import { getContent } from "@/content/site";
-import { isLocale, LOCALES } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
+import { SOCIAL_IMAGE_SIZE } from "@/lib/site";
 
-export const alt = "Pavel Dounar — games, servers, web";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
-
-export function generateStaticParams() {
-  return LOCALES.map((locale) => ({ locale }));
-}
-
-/** The card repeats the main menu: sunset sky, name, amber accent line, menu items. */
-export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale: rawLocale } = await params;
-  const locale = isLocale(rawLocale) ? rawLocale : "en";
-  const { hero, menu, ui, meta } = getContent(locale);
+export async function renderSocialCard(locale: Locale, catalog: boolean) {
+  const { hero, menu, ui, meta, projectsPage } = getContent(locale);
+  const title = catalog ? projectsPage.all : hero.accent;
+  const subtitle = catalog ? projectsPage.role : meta.ogTagline;
+  const footer = catalog
+    ? [projectsPage.areas.backend, projectsPage.areas.systems, projectsPage.areas.gtarp]
+    : Object.values(menu);
 
   const fontDir = path.join(process.cwd(), "node_modules/@fontsource/exo-2/files");
   const font = (subset: string, weight: number) =>
@@ -38,7 +33,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         justifyContent: "space-between",
         padding: "56px 72px",
         color: "#f3efe6",
-        fontFamily: "Exo",
+        fontFamily: "Exo Latin, Exo Cyrillic",
         background:
           "radial-gradient(circle at 78% 62%, rgba(255,190,120,0.55) 0%, rgba(255,120,60,0.18) 18%, rgba(0,0,0,0) 40%), linear-gradient(180deg, #09091a 0%, #291733 48%, #d9663f 74%, #2b1a2b 100%)",
       }}
@@ -62,14 +57,16 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
             color: "#ffb23f",
           }}
         >
-          {hero.accent}
+          {title}
         </div>
-        <div style={{ display: "flex", marginTop: 22, fontSize: 30, color: "#f3efe6" }}>
-          {meta.ogTagline}
+        <div
+          style={{ display: "flex", marginTop: 22, fontSize: 30, color: "#f3efe6", maxWidth: 950 }}
+        >
+          {subtitle}
         </div>
       </div>
       <div style={{ display: "flex", gap: 36, fontSize: 28, fontWeight: 800 }}>
-        {Object.values(menu).map((item, i) => (
+        {footer.map((item, i) => (
           <div key={item} style={{ display: "flex", color: i === 0 ? "#f3efe6" : "#d8cfc0" }}>
             {item}
           </div>
@@ -77,12 +74,12 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
       </div>
     </div>,
     {
-      ...size,
+      ...SOCIAL_IMAGE_SIZE,
       fonts: [
-        { name: "Exo", data: cyr800, weight: 800, style: "normal" },
-        { name: "Exo", data: lat800, weight: 800, style: "normal" },
-        { name: "Exo", data: cyr400, weight: 400, style: "normal" },
-        { name: "Exo", data: lat400, weight: 400, style: "normal" },
+        { name: "Exo Cyrillic", data: cyr800, weight: 800, style: "normal" },
+        { name: "Exo Latin", data: lat800, weight: 800, style: "normal" },
+        { name: "Exo Cyrillic", data: cyr400, weight: 400, style: "normal" },
+        { name: "Exo Latin", data: lat400, weight: 400, style: "normal" },
       ],
     },
   );

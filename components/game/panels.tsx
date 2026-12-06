@@ -2,14 +2,15 @@
 
 import type { ReactNode } from "react";
 import { useLocaleContext } from "@/components/i18n/locale-provider";
-import type { SectionId } from "@/content/site";
 import { countLabel } from "@/lib/labels";
+import type { SectionId } from "@/lib/menu-state";
 
 export const panelId = (id: SectionId) => `panel-${id}`;
 
 function Panel({
   id,
   open,
+  blocked,
   title,
   sub,
   onClose,
@@ -17,6 +18,7 @@ function Panel({
 }: {
   id: SectionId;
   open: boolean;
+  blocked: boolean;
   title: string;
   sub: string;
   onClose(): void;
@@ -29,14 +31,23 @@ function Panel({
       className="panel"
       data-open={open}
       aria-labelledby={`${panelId(id)}-title`}
-      inert={!open}
+      inert={!open || blocked}
     >
-      <button type="button" className="close" onClick={onClose} aria-label={content.ui.closeWindow}>
-        {content.ui.close}
-      </button>
-      <h2 id={`${panelId(id)}-title`}>{title}</h2>
-      <p className="sub">{sub}</p>
-      {children}
+      <header className="panel-head">
+        <h2 id={`${panelId(id)}-title`}>{title}</h2>
+        <button
+          type="button"
+          className="close"
+          onClick={onClose}
+          aria-label={`${content.ui.close}: ${content.ui.closeWindow}`}
+        >
+          {content.ui.close}
+        </button>
+      </header>
+      <div className="panel-content">
+        <p className="sub">{sub}</p>
+        {children}
+      </div>
     </aside>
   );
 }
@@ -53,12 +64,14 @@ function Pips({ level }: { level: number }) {
 
 export function Panels({
   section,
+  blocked,
   onClose,
   onCategory,
 }: {
   section: SectionId | null;
+  blocked: boolean;
   onClose(): void;
-  onCategory(index: number): void;
+  onCategory(index: number, opener: HTMLButtonElement): void;
 }) {
   const { content, locale } = useLocaleContext();
   const { menu, projects, skills, about, contact, ui } = content;
@@ -68,6 +81,7 @@ export function Panels({
       <Panel
         id="projects"
         open={section === "projects"}
+        blocked={blocked}
         title={menu.projects}
         sub={projects.sub}
         onClose={onClose}
@@ -80,7 +94,7 @@ export function Panels({
                 className="cat"
                 data-category={i}
                 aria-haspopup="dialog"
-                onClick={() => onCategory(i)}
+                onClick={(event) => onCategory(i, event.currentTarget)}
               >
                 <span className="ico" aria-hidden="true">
                   {category.icon}
@@ -104,6 +118,7 @@ export function Panels({
       <Panel
         id="skills"
         open={section === "skills"}
+        blocked={blocked}
         title={menu.skills}
         sub={skills.sub}
         onClose={onClose}
@@ -144,6 +159,7 @@ export function Panels({
       <Panel
         id="about"
         open={section === "about"}
+        blocked={blocked}
         title={menu.about}
         sub={about.sub}
         onClose={onClose}
@@ -158,6 +174,7 @@ export function Panels({
       <Panel
         id="contact"
         open={section === "contact"}
+        blocked={blocked}
         title={menu.contact}
         sub={contact.sub}
         onClose={onClose}

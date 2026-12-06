@@ -1,0 +1,19 @@
+{
+  "eventType": "demo.retry",
+  "messageId": "fd20bee6-5ac1-4dc2-8789-9ba7028103df",
+  "replayed": true,
+  "deliveryStatus": "succeeded",
+  "verifiedSignatures": 2,
+  "attempts": [
+    {
+      "status": 500,
+      "durationMs": 44,
+      "startedAt": "2026-12-05T21:59:15.914Z"
+    },
+    {
+      "status": 200,
+      "durationMs": 9,
+      "startedAt": "2026-12-05T21:59:20.726Z"
+    }
+  ]
+}

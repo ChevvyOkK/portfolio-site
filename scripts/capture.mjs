@@ -1,7 +1,7 @@
 /**
  * Renders the real WebGL scene in headless Chromium and saves screenshots.
  *
- *   node scripts/capture.mjs still <baseUrl>                 -> public/scene/still-{ru,en}.jpg
+ *   node scripts/capture.mjs still <baseUrl>                 -> JPEG and WebP stills in public/scene
  *   node scripts/capture.mjs shots <pageUrl> <outDir> [tag]  -> <tag>-{desktop,mobile}-N.png
  *
  * `still` is the frame shown instead of the canvas when WebGL is unavailable or the
@@ -9,7 +9,7 @@
  * drives the menu with the keyboard only, which also works on the original prototype,
  * so both can be captured the same way and compared.
  */
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 
@@ -43,11 +43,35 @@ const settle = (page, ms = 7000) => page.waitForTimeout(ms);
 if (mode === "still") {
   for (const locale of ["ru", "en"]) {
     const { page, context } = await open(`${base}/${locale}?hq`, { width: 1600, height: 900 });
+    await page.locator(".stage[data-stage=webgl] canvas").waitFor();
     await page.addStyleTag({ content: ".ui, .vignette { visibility: hidden !important; }" });
     await settle(page);
     const file = path.join("public", "scene", `still-${locale}.jpg`);
     await mkdir(path.dirname(file), { recursive: true });
-    await page.screenshot({ path: file, type: "jpeg", quality: 80 });
+    const jpeg = await page.screenshot({ path: file, type: "jpeg", quality: 80 });
+    const webp = await page.evaluate(async (source) => {
+      const image = new Image();
+      image.src = `data:image/jpeg;base64,${source}`;
+      await image.decode();
+      return [image.naturalWidth, 480].map((width) => {
+        const height = image.naturalHeight;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        // The desktop camera offsets the crystal to the right of the menu.
+        const left = width === image.naturalWidth ? 0 : image.naturalWidth * 0.625 - width / 2;
+        canvas.getContext("2d").drawImage(image, left, 0, width, height, 0, 0, width, height);
+        return canvas.toDataURL("image/webp", 0.78).split(",")[1];
+      });
+    }, jpeg.toString("base64"));
+    await Promise.all(
+      ["", "-mobile"].map((suffix, index) =>
+        writeFile(
+          path.join(path.dirname(file), `still-${locale}${suffix}.webp`),
+          Buffer.from(webp[index], "base64"),
+        ),
+      ),
+    );
     console.log("saved", file);
     await context.close();
   }
