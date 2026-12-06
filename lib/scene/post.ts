@@ -28,6 +28,8 @@ const FilmShader = {
 
 export type Post = {
   render(time: number): void;
+  /** Compiles the shaders one pass at a time so no single task stalls the page. */
+  warmUp(pause: () => Promise<void>): Promise<void>;
   setSize(width: number, height: number, pixelRatio: number): void;
   disable(effect: "aberration" | "bloom"): void;
   dispose(): void;
@@ -53,6 +55,17 @@ export function createPost(
   return {
     render(time) {
       film.uniforms.time.value = time;
+      composer.render();
+    },
+    async warmUp(pause) {
+      bloom.enabled = false;
+      film.enabled = false;
+      composer.render();
+      await pause();
+      bloom.enabled = true;
+      composer.render();
+      await pause();
+      film.enabled = true;
       composer.render();
     },
     setSize(width, height, pixelRatio) {

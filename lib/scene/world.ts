@@ -200,6 +200,13 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions): W
     }
     await renderer.compileAsync(scene, camera).catch(() => undefined);
     if (disposed) return;
+    await post
+      ?.warmUp(async () => {
+        await yieldToMain();
+        if (disposed) throw new Error("disposed");
+      })
+      .catch(() => undefined);
+    if (disposed) return;
     built = true;
     last = performance.now();
     if (document.visibilityState === "visible") frame = requestAnimationFrame(loop);
