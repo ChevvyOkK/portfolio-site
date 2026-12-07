@@ -67,4 +67,20 @@ export const liveDemos: readonly LiveDemo[] = [
       },
     },
   },
+  {
+    id: "backend-dojo",
+    name: "Backend Dojo",
+    href: "https://chevvyokk.github.io/backend-dojo/",
+    media: "backend-dojo",
+    copy: {
+      en: {
+        try: "An interactive trainer built on the engineering of these projects: step two concurrent transfers until they deadlock, break a webhook pipeline, step a bytecode VM, crash an LSM store. Interface in Russian.",
+        alt: "Screen recording of Backend Dojo: two concurrent bank transfers are stepped one statement at a time with lock and invariant checks",
+      },
+      ru: {
+        try: "Интерактивный тренажёр по инженерии этих проектов: прогоните два параллельных перевода до дедлока, сломайте доставку webhooks, пройдите байткод-VM по шагам, уроните LSM-хранилище.",
+        alt: "Запись экрана Backend Dojo: два параллельных банковских перевода выполняются по одной инструкции с проверкой блокировок и инвариантов",
+      },
+    },
+  },
 ];

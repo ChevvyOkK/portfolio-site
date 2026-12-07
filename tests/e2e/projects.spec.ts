@@ -174,7 +174,7 @@ test.describe("without JavaScript", () => {
 test("Try it live lists the demos with lazy muted looping clips", async ({ page }) => {
   await page.goto("/en/projects");
   const section = page.getByRole("region", { name: "Try it live" });
-  await expect(section.locator(".live-card")).toHaveCount(3);
+  await expect(section.locator(".live-card")).toHaveCount(4);
   const video = section.locator("video").first();
   await expect(video).toHaveAttribute("preload", "none");
   await expect(video).toHaveAttribute("poster", /\/media\/.+\.jpg$/);
