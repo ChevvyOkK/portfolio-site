@@ -1278,28 +1278,33 @@ html:has(.game[data-win="true"]) {
   border-radius: 4px;
   color: rgba(243, 239, 230, 0.75);
 }
-.card .acts {
+.card .acts,
+.live-card .acts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
-.card .acts a {
+.card .acts a,
+.live-card .acts a {
   font: 12px var(--mono);
   padding: 7px 11px;
   border-radius: 5px;
   border: 1px solid var(--line);
 }
-.card .acts a:hover {
+.card .acts a:hover,
+.live-card .acts a:hover {
   border-color: var(--acc);
 }
-.card .acts a.demo {
+.card .acts a.demo,
+.live-card .acts a.demo {
   background: var(--acc);
   color: #1a1206;
   border-color: var(--acc);
   font-weight: 700;
 }
-.card .acts em {
+.card .acts em,
+.live-card .acts em {
   margin-left: auto;
   font: 11px var(--mono);
   color: rgba(243, 239, 230, 0.7);
@@ -1363,4 +1368,41 @@ html:has(.game[data-win="true"]) {
 .pg-all:has(input[value="gtarp"]:checked) .card:not([data-areas~="gtarp"]),
 .pg-all:has(input[value="web"]:checked) .card:not([data-areas~="web"]) {
   display: none;
+}
+.live-sub {
+  color: var(--dim);
+  margin-bottom: 12px;
+}
+.live-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  min-width: 0;
+}
+.live-card:hover {
+  border-color: rgba(255, 178, 63, 0.5);
+}
+.live-card h3 {
+  font-size: 19px;
+  font-weight: 700;
+}
+.live-card p {
+  flex: 1;
+  color: var(--dim);
+}
+.live-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: #0b0f14;
+  object-fit: cover;
+}
+.case-figure .live-video {
+  border-radius: 6px;
 }

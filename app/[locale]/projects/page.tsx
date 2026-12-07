@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { SceneHomeLink } from "@/components/projects/scene-home-link";
+import { LiveDemos } from "@/components/projects/live-demos";
 import { ProjectCard } from "@/components/projects/project-card";
 import { allProjects, AREAS, featuredProjects, getContent } from "@/content/site";
 import { isLocale, localePath, OG_LOCALE } from "@/lib/i18n";
@@ -81,6 +82,8 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
             ))}
           </ul>
         </section>
+
+        <LiveDemos locale={locale} />
 
         <section className="pg-all" aria-labelledby="pg-all">
           <h2 id="pg-all">{page.all}</h2>

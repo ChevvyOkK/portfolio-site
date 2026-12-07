@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { LazyVideo } from "@/components/projects/lazy-video";
 import { SwarmTrace } from "@/components/projects/swarm-trace";
 import type { Locale } from "@/lib/i18n";
 import hookFlowRun from "@/public/project-media/hookflow-retry.json";
@@ -38,6 +39,11 @@ const copy = {
       bytecode: "Bytecode for the inner function",
     },
     swarm: {
+      liveTitle: "Live demo",
+      liveIntro:
+        "The browser demo runs the C++ server and client compiled to WebAssembly. In the clip, packet loss is raised to 20% and latency to 150 ms, then client-side prediction is switched off and on.",
+      liveCaption: "Screen recording of the live demo",
+      liveLink: "Open the live demo",
       title: "Recorded UDP runs",
       intro:
         "Choose one of two 15-second loopback runs. In the impaired run the client adds 80 ms of delay in each direction, up to 20 ms of jitter, and a 20% packet drop probability. The plotted positions can refer to different simulation times. The recorded maximum correction measures reconciliation separately.",
@@ -66,6 +72,11 @@ const copy = {
       bytecode: "Байткод внутренней функции",
     },
     swarm: {
+      liveTitle: "Живая демо",
+      liveIntro:
+        "Демо в браузере запускает сервер и клиент на C++, собранные в WebAssembly. В ролике потери пакетов подняты до 20%, задержка до 150 мс, затем предсказание на клиенте выключается и включается.",
+      liveCaption: "Запись экрана живой демо",
+      liveLink: "Открыть живую демо",
       title: "Записи UDP-прогонов",
       intro:
         "Выберите один из двух 15-секундных прогонов через loopback. В режиме с помехами клиент добавляет 80 мс задержки в каждую сторону, до 20 мс джиттера и 20% вероятности потери пакета. Позиции на графике могут относиться к разным моментам симуляции. Максимальная поправка отдельно показывает результат согласования.",
@@ -144,6 +155,21 @@ miniscript --dis examples/closures.ms`}</code>
     case "swarm-arena-netcode":
       return (
         <section aria-labelledby="case-demo">
+          <h2 id="case-live">{labels.swarm.liveTitle}</h2>
+          <p>{labels.swarm.liveIntro}</p>
+          <figure className="case-figure">
+            <LazyVideo
+              src="/media/swarm-netcode.mp4"
+              poster="/media/swarm-netcode.jpg"
+              label={labels.swarm.liveCaption}
+            />
+            <figcaption>
+              {labels.swarm.liveCaption} ·{" "}
+              <a href="https://chevvyokk.github.io/swarm-arena-netcode/" rel="noreferrer">
+                {labels.swarm.liveLink} ↗
+              </a>
+            </figcaption>
+          </figure>
           <h2 id="case-demo">{labels.swarm.title}</h2>
           <p>{labels.swarm.intro}</p>
           <SwarmTrace locale={locale} />

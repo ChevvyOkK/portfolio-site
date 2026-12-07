@@ -189,6 +189,7 @@ const PROJECTS: Record<CategoryId, ProjectBase[]> = {
       areas: ["systems", "networking", "gamedev"],
       tags: ["C++20", "UDP", "CMake", "lock-free"],
       tests: [24, 7],
+      demo: "https://chevvyokk.github.io/swarm-arena-netcode/",
     },
   ],
   websites: [

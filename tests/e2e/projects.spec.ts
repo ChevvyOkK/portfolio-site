@@ -170,3 +170,19 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("link", { name: "Все проекты →" }).first()).toBeVisible();
   });
 });
+
+test("Try it live lists the demos with lazy muted looping clips", async ({ page }) => {
+  await page.goto("/en/projects");
+  const section = page.getByRole("region", { name: "Try it live" });
+  await expect(section.locator(".live-card")).toHaveCount(3);
+  const video = section.locator("video").first();
+  await expect(video).toHaveAttribute("preload", "none");
+  await expect(video).toHaveAttribute("poster", /\/media\/.+\.jpg$/);
+  await expect(video).toHaveJSProperty("muted", true);
+  await expect(video).toHaveJSProperty("loop", true);
+  await expect(
+    section.getByRole("link", { name: /Open live demo.*SwarmArena Netcode/ }),
+  ).toHaveAttribute("href", "https://chevvyokk.github.io/swarm-arena-netcode/");
+  await page.goto("/ru/projects");
+  await expect(page.getByRole("region", { name: "Попробовать вживую" })).toBeVisible();
+});
